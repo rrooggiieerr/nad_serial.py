@@ -36,6 +36,7 @@ BUILDS = [
     "T175_VXP_XM",
     "T187_PG536M_DAB",
     "T187_PG536M_XM",
+    "T748",
     "T755_TXX3_DAB",
     "T755_TXX3_XM",
     "T757_PG536_DAB",
