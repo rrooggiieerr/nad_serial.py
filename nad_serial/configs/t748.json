@@ -499,14 +499,8 @@
 			"type": "number"
 		},
 		"Main.Volume": {
-			"max": [
-				"Main.Volume.Max",
-				19
-			],
-			"min": [
-				"Main.Volume.Min",
-				-92
-			],
+			"max": 19,
+			"min": -92,
 			"operators": "=+-?"
 		},
 		"Preset1.Setup.DSPOptions": {
