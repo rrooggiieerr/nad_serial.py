@@ -1,7 +1,7 @@
 """Tests for the NAD T778 receiver.
 
 The T778 has no tuner, reports changes on its own and has 9 sources. From firmware v2.20 it
-reports its volume limits; before, the main zone goes down to -92 dB.
+reports its volume limits; before, Main goes down to -92 dB.
 """
 
 import pytest

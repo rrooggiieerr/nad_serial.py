@@ -109,6 +109,9 @@ CONFIGS = {
             },
         },
     },
+    # A dummy tuner, and a dummy receiver without zones
+    "x200": {"device_types": ["tuner"], "settings": {}},
+    "x300": {"device_types": ["amplifier", "tuner"], "settings": {}},
     "dummymodule": {
         "settings": {
             "Tuner.Band": {"values": ["FM", "AM", "DAB"]},
@@ -635,18 +638,37 @@ _PLAYING = {
     "UI.Artist": "UI artist",
     "UI.Album": "UI album",
 }
+# UI doesn't show anything
+_NO_UI = {"UI.Title": "", "UI.Artist": "", "UI.Album": ""}
 
 
 @pytest.mark.parametrize(
     ("device_simulation", "expected"),
     [
         (
-            {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "5"}},
+            {
+                "values": {
+                    **_PLAYING,
+                    **_NO_UI,
+                    "Ipod.Enabled": "Yes",
+                    "Main.Source": "5",
+                }
+            },
             ("iPod title", "iPod artist", "iPod album"),
+        ),
+        # UI first
+        (
+            {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "5"}},
+            ("UI title", "UI artist", "UI album"),
         ),
         (
             {"values": {**_PLAYING, "Ipod.Enabled": "No", "Main.Source": "5"}},
             ("UI title", "UI artist", "UI album"),
+        ),
+        # Off
+        (
+            {"values": {**_PLAYING, "Main.Power": "Off", "Main.Source": "3"}},
+            (None, None, None),
         ),
         (
             {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "3"}},
@@ -658,7 +680,7 @@ _PLAYING = {
 async def test_playing(
     url: str, device_simulation: SimulatedDevice, expected: tuple[str, str, str]
 ):
-    """On source 5 with the iPod enabled, what is playing comes from the iPod, else from the UI."""
+    """What is playing comes from UI first, then on source 5 from the iPod, nothing when off."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADAmplifier)
 
@@ -675,8 +697,16 @@ _TUNER_PLAYING = {
 
 
 def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
-    """The device with the main zone on source 3, and what the iPod, tuner and UI play."""
-    return {"values": {**_PLAYING, **_TUNER_PLAYING, "Main.Source": "3", **values}}
+    """The device with Main on source 3, and what the iPod, tuner and UI play."""
+    return {
+        "values": {
+            **_PLAYING,
+            **_TUNER_PLAYING,
+            "Main.Source": "3",
+            "Zone2.Power": "On",
+            **values,
+        }
+    }
 
 
 @pytest.mark.parametrize(
@@ -689,17 +719,38 @@ def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
         ),
         # The tuner
         (_zone_playing({"Zone2.Source": "10"}), ("News", None, None, "Radio 2")),
-        # Another source: UI is only for the main zone
+        # Another source: UI is only for Main
         (_zone_playing({"Zone2.Source": "3"}), (None, None, None, None)),
-        # What the main zone plays, here from UI
+        # What Main plays, here from UI
         (
             _zone_playing({"Zone2.Source": "11"}),
             ("UI title", "UI artist", "UI album", None),
         ),
-        # What the main zone plays, here the tuner
+        # What Main plays, here the tuner, UI first
         (
             _zone_playing({"Main.Source": "10", "Zone2.Source": "11"}),
+            ("UI title", "UI artist", "UI album", "Radio 2"),
+        ),
+        (
+            _zone_playing({**_NO_UI, "Main.Source": "10", "Zone2.Source": "11"}),
             ("News", None, None, "Radio 2"),
+        ),
+        # What Main plays while Main is off
+        (
+            _zone_playing(
+                {
+                    **_NO_UI,
+                    "Main.Power": "Off",
+                    "Main.Source": "10",
+                    "Zone2.Source": "11",
+                }
+            ),
+            ("News", None, None, "Radio 2"),
+        ),
+        # Off
+        (
+            _zone_playing({"Zone2.Power": "Off", "Zone2.Source": "10"}),
+            (None, None, None, None),
         ),
     ],
     indirect=["device_simulation"],
@@ -709,7 +760,7 @@ async def test_playing_zone(
     device_simulation: SimulatedDevice,
     expected: tuple[str | None, str | None, str | None, str | None],
 ):
-    """A zone shows what it plays: the iPod, the tuner, or on source 11 what the main zone plays."""
+    """A zone shows what it plays: the iPod, the tuner, or on source 11 what Main plays."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADMultiZoneReceiver)
     assert device.zones is not None
@@ -735,6 +786,259 @@ async def test_playing_zone_updates(url: str, device_simulation: SimulatedDevice
     await _settle()
 
     assert updates == ["UI.Title", "Tuner.FM.RDSText", "Main.Source"]
+
+    await device.async_disconnect()
+
+
+# Requesting the state
+
+
+def _requested(device_simulation: SimulatedDevice, sent: int) -> set[str]:
+    """The settings requested since the first `sent` commands."""
+    return {
+        command.removesuffix("?")
+        for command in device_simulation.commands[sent:]
+        if command.endswith("?")
+    }
+
+
+@pytest.mark.parametrize(
+    ("device_simulation", "requested", "not_requested"),
+    [
+        (
+            {"values": {"Main.Source": "3"}},
+            {"Main.Volume", "Main.Source", "UI.Title"},
+            {"Tuner.Band", "Tuner.FM.RDSName", "Ipod.Title"},
+        ),
+        (
+            {"values": {"Main.Source": "10", "Tuner.Band": "FM"}},
+            {"Main.Volume", "UI.Title", "Tuner.Band", "Tuner.FM.RDSName"},
+            {"Ipod.Title"},
+        ),
+        (
+            {"values": {"Main.Source": "5", "Ipod.Enabled": "Yes"}},
+            {"Main.Volume", "UI.Title", "Ipod.Enabled", "Ipod.Title", "Ipod.Album"},
+            {"Tuner.Band"},
+        ),
+    ],
+    indirect=["device_simulation"],
+)
+async def test_update_state(
+    url: str,
+    device_simulation: SimulatedDevice,
+    requested: set[str],
+    not_requested: set[str],
+):
+    """Only the settings that are relevant for the current source are requested."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    assert requested <= _requested(device_simulation, sent)
+    assert not not_requested & _requested(device_simulation, sent)
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(values={"Main.Source": "10", "Tuner.Band": "FM"})
+async def test_update_state_sends_updates(url: str, device_simulation: SimulatedDevice):
+    """On a device that reports changes on its own, only the settings with poll are requested."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+    device_simulation.send("Main.Volume=-25")  # The device reports a change on its own
+    await _settle()
+    assert device.sends_updates
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    assert _requested(device_simulation, sent) == {
+        "Tuner.FM.RDSName",
+        "Tuner.FM.RDSText",
+    }
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(build="X200", values={"Tuner.Band": "FM"})
+async def test_update_state_tuner(url: str, device_simulation: SimulatedDevice):
+    """A tuner requests its band, frequencies and preset, and the current band's channel."""
+    device = await NADDevice.async_connect(url)
+    assert type(device) is NADTuner
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    requested = _requested(device_simulation, sent)
+    assert {"Tuner.Band", "Tuner.FM.Frequency", "Tuner.FM.RDSName"} <= requested
+
+    await device.async_disconnect()
+
+
+@pytest.mark.parametrize(
+    ("device_simulation", "plays_tuner"),
+    [
+        ({"build": "X300", "values": {"Main.Source": "10"}}, True),
+        ({"build": "X300", "values": {"Main.Source": "3"}}, False),
+    ],
+    indirect=["device_simulation"],
+)
+async def test_update_state_receiver(
+    url: str, device_simulation: SimulatedDevice, plays_tuner: bool
+):
+    """A receiver without zones requests the tuner's state only on the tuner source."""
+    device = await NADDevice.async_connect(url)
+    assert type(device) is NADReceiver
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    requested = _requested(device_simulation, sent)
+    assert {"Main.Volume", "Main.Source"} <= requested
+    assert ("Tuner.Band" in requested) is plays_tuner
+
+    await device.async_disconnect()
+
+
+@pytest.mark.parametrize(
+    ("device_simulation", "requested"),
+    [
+        (
+            {"values": {"Main.Source": "3", "Zone2.Power": "On", "Zone2.Source": "10"}},
+            {"Main.Volume", "Zone2.Volume", "Zone2.Source", "UI.Title", "Tuner.Band"},
+        ),
+        (
+            {
+                "values": {
+                    "Main.Source": "3",
+                    "Zone2.Power": "On",
+                    "Zone2.Source": "5",
+                    "Ipod.Enabled": "Yes",
+                }
+            },
+            {"Main.Volume", "Zone2.Volume", "UI.Title", "Ipod.Enabled", "Ipod.Title"},
+        ),
+    ],
+    indirect=["device_simulation"],
+)
+async def test_update_state_zones(
+    url: str, device_simulation: SimulatedDevice, requested: set[str]
+):
+    """The device requests the state of its zones too, and what they play."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    assert requested <= _requested(device_simulation, sent)
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    values={
+        "Main.Source": "10",
+        "Zone2.Power": "On",
+        "Zone2.Source": "10",
+        "Zone3.Power": "On",
+        "Zone3.Source": "11",
+    }
+)
+async def test_update_state_zones_same_source(
+    url: str, device_simulation: SimulatedDevice
+):
+    """A source that several zones play is requested once."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    commands = device_simulation.commands[sent:]
+    assert commands.count("Tuner.Band?") == 1
+    assert commands.count("Tuner.FM.RDSName?") == 1
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    values={"Main.Source": "3", "Zone2.Power": "Off", "Zone2.Source": "10"}
+)
+async def test_update_state_zone_off(url: str, device_simulation: SimulatedDevice):
+    """Of a zone that is off only the power is requested."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    requested = _requested(device_simulation, sent)
+    assert "Zone2.Power" in requested
+    assert not {"Zone2.Volume", "Zone2.Source", "Tuner.Band"} & requested
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(values={"Main.Power": "Off", "Main.Source": "10"})
+async def test_update_state_off(url: str, device_simulation: SimulatedDevice):
+    """Of a device that is off nothing is requested: async_ping requests the power."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    requested = _requested(device_simulation, sent)
+    assert not {"Main.Power", "Main.Volume", "Main.Source", "UI.Title"} & requested
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    values={
+        "Main.Power": "Off",
+        "Main.Source": "10",
+        "Zone2.Power": "On",
+        "Zone2.Source": "11",
+    }
+)
+async def test_update_state_zone_on_device_off(
+    url: str, device_simulation: SimulatedDevice
+):
+    """A zone that plays Main's source is polled, also when Main is off."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    requested = _requested(device_simulation, sent)
+    assert {
+        "Zone2.Volume",
+        "Main.Source",
+        "Tuner.Band",
+        "Tuner.FM.RDSName",
+    } <= requested
+    assert "Main.Volume" not in requested
+
+    await device.async_disconnect()
+
+
+async def test_update_state_zone_by_device(
+    url: str, device_simulation: SimulatedDevice
+):
+    """A zone leaves requesting its state to the device."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    assert device.zones is not None
+    sent = len(device_simulation.commands)
+
+    await device.zones[0].async_update_state()
+
+    assert device_simulation.commands[sent:] == []
 
     await device.async_disconnect()
 

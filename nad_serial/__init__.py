@@ -53,15 +53,23 @@ _BASE_SETTINGS: Final = (
     "Main.Version",
     "Main.Power",
 )
+# The settings of an amplifier or zone, without its prefix
+_AMPLIFIER_STATE_SETTINGS: Final = ("Volume", "Mute", "Source", "ListeningMode")
+# What is playing, from the UI of Main or from the iPod
+_UI_SETTINGS: Final = ("UI.Title", "UI.Artist", "UI.Album")
+_IPOD_SETTINGS: Final = ("Ipod.Title", "Ipod.Artist", "Ipod.Album")
 # The settings with information about what is playing, read on connect
-_AMPLIFIER_CONTENT_SETTINGS: Final = (
-    "UI.Title",
-    "UI.Artist",
-    "UI.Album",
-    "Ipod.Enabled",
-    "Ipod.Title",
-    "Ipod.Artist",
-    "Ipod.Album",
+_AMPLIFIER_CONTENT_SETTINGS: Final = (*_UI_SETTINGS, "Ipod.Enabled", *_IPOD_SETTINGS)
+# Sources with a fixed meaning
+_IPOD_SOURCE: Final = 5  # The iPod, when the iPod interface is enabled
+_TUNER_SOURCE: Final = 10  # The built-in tuner
+_MAIN_SOURCE: Final = 11  # For a zone: what Main plays
+# The settings of the tuner itself
+_TUNER_SETTINGS: Final = (
+    "Tuner.Band",
+    "Tuner.AM.Frequency",
+    "Tuner.FM.Frequency",
+    "Tuner.Preset",
 )
 # By tuner band, the settings with the channel name and the title
 _TUNER_CONTENT_SETTINGS: Final = {
@@ -321,6 +329,9 @@ class NADDevice:
 
         # Read settings from the device
         await self.async_request_settings(list(self._setting_states))
+
+    async def async_update_state(self) -> None:
+        """Requests the settings behind the properties, as far as they need polling."""
 
     async def async_ping(self) -> bool:
         """Sends a message to the device to see if the connection is still up."""
@@ -647,6 +658,18 @@ class NADDevice:
 
         return values
 
+    async def _async_request_polled(self, settings: Iterable[str]) -> None:
+        """Requests the settings that need polling."""
+        polled = [
+            setting
+            for setting in settings
+            if (config := self.get_setting_config(setting))
+            and "?" in config["operators"]
+            and (not self.sends_updates or config.get("poll"))
+        ]
+        if polled:
+            await self.async_request_settings(polled)
+
     async def async_change_setting(self, setting: str, value: ScalarType) -> bool:
         """Change a setting."""
         if not (setting_config := self.get_setting_config(setting)):
@@ -798,8 +821,7 @@ class NADAmplifier(NADDevice):
 
         with contextlib.suppress(NADConnectionError):
             await self.async_request_settings(
-                f"{self._prefix}.{name}"
-                for name in ("Volume", "Mute", "Source", "ListeningMode")
+                f"{self._prefix}.{name}" for name in _AMPLIFIER_STATE_SETTINGS
             )
 
         # What is playing, the settings the device doesn't support are skipped
@@ -912,13 +934,18 @@ class NADAmplifier(NADDevice):
         return source_names or None
 
     @property
+    def _source(self) -> ValueType | None:
+        """The source that plays: the zone's own, or on source 11 that of Main."""
+        source = self.get_setting_value(f"{self._prefix}.Source")
+        if isinstance(self, NADZone) and source == _MAIN_SOURCE:
+            return self._parent_device.get_setting_value("Main.Source")
+        return source
+
+    @property
     def _source_is_tuner(self) -> bool:
         """If the current source is the built-in tuner, which is always source 10."""
         device = self._parent_device if isinstance(self, NADZone) else self
-        return (
-            isinstance(device, NADTuner)
-            and self.get_setting_value(f"{self._prefix}.Source") == 10
-        )
+        return isinstance(device, NADTuner) and self._source == _TUNER_SOURCE
 
     @property
     def _source_is_ipod(self) -> bool:
@@ -926,7 +953,7 @@ class NADAmplifier(NADDevice):
         device = self._parent_device if isinstance(self, NADZone) else self
         return (
             device.get_setting_value("Ipod.Enabled") is True
-            and self.get_setting_value(f"{self._prefix}.Source") == 5
+            and self._source == _IPOD_SOURCE
         )
 
     @property
@@ -992,31 +1019,144 @@ class NADAmplifier(NADDevice):
 
     @property
     def title(self) -> str | None:
-        """Currently playing title, if known."""
-        return self._amplifier_title()
+        """Currently playing title, if known, None when off.
 
-    def _amplifier_title(self) -> str | None:
-        """The title from the amplifier's own settings, e.g. of the iPod or a streaming source."""
-        return self._amplifier_content("Title")
-
-    def _amplifier_content(self, name: str) -> str | None:
-        """Title, Artist or Album of what is playing: from the iPod on its source, else from UI."""
-        if self._source_is_tuner:
-            return None  # What the tuner plays comes from the tuner
-        device = self._parent_device if isinstance(self, NADZone) else self
-        setting = f"Ipod.{name}" if self._source_is_ipod else f"UI.{name}"
-        value = device.get_setting_value(setting)
-        return str(value) if value else None
+        From UI first, then from the iPod or the tuner when they play.
+        """
+        if not self.is_on:
+            return None
+        if title := self._ui_value("UI.Title"):
+            return title
+        if self._source_is_ipod:
+            return self._device_value("Ipod.Title")
+        if self._source_is_tuner and (tuner := self._tuner):
+            return tuner._tuner_title()  # noqa: SLF001
+        return None
 
     @property
     def artist(self) -> str | None:
-        """Currently playing artist, if known."""
-        return self._amplifier_content("Artist")
+        """Currently playing artist, if known, None when off.
+
+        From UI first, then from the iPod when it plays.
+        """
+        if not self.is_on:
+            return None
+        if artist := self._ui_value("UI.Artist"):
+            return artist
+        if self._source_is_ipod:
+            return self._device_value("Ipod.Artist")
+        return None
 
     @property
     def album(self) -> str | None:
-        """Currently playing album name, if known."""
-        return self._amplifier_content("Album")
+        """Currently playing album name, if known, None when off.
+
+        From UI first, then from the iPod when it plays.
+        """
+        if not self.is_on:
+            return None
+        if album := self._ui_value("UI.Album"):
+            return album
+        if self._source_is_ipod:
+            return self._device_value("Ipod.Album")
+        return None
+
+    @property
+    def channel(self) -> str | None:
+        """Channel the tuner is tuned in to when it plays, None when off."""
+        if not self.is_on:
+            return None
+        if self._source_is_tuner and (tuner := self._tuner):
+            return tuner._tuner_channel()  # noqa: SLF001
+        return None
+
+    def _device_value(self, setting: str) -> str | None:
+        """The value of a setting of the device as text, also for a zone, e.g. Ipod.Title."""
+        device = self._parent_device if isinstance(self, NADZone) else self
+        value = device.get_setting_value(setting)
+        return str(value) if value else None
+
+    def _ui_value(self, setting: str) -> str | None:
+        """The value of a UI setting, which is of Main: for a zone only when it plays Main."""
+        if isinstance(self, NADZone) and not self._follows_main:
+            return None
+        return self._device_value(setting)
+
+    @property
+    def _tuner(self) -> NADTuner | None:
+        """The built-in tuner of the device, also for a zone."""
+        device = self._parent_device if isinstance(self, NADZone) else self
+        return device if isinstance(device, NADTuner) else None
+
+    @override
+    async def async_update_state(self) -> None:
+        """Requests the settings behind the properties, as far as they need polling.
+
+        Only what is relevant now: what is playing depends on the source, e.g. the tuner's
+        channel and title, or the iPod's title, artist and album. The power of Main
+        isn't requested, async_ping does that.
+        """
+        await self._async_update_states([self])
+
+    async def _async_update_states(self, amplifiers: list[NADAmplifier]) -> None:
+        """Requests the state of Main and the zones, each setting only once."""
+        await self._async_request_polled(
+            dict.fromkeys(
+                setting
+                for amplifier in amplifiers
+                for setting in amplifier._state_settings()  # noqa: SLF001
+            )
+        )
+        await self._async_request_polled(
+            dict.fromkeys(
+                setting
+                for amplifier in amplifiers
+                for setting in amplifier._playing_settings()  # noqa: SLF001
+            )
+        )
+        # The built-in tuner, once, when any of the zones plays it
+        if isinstance(self, NADTuner) and any(
+            amplifier.is_on and amplifier._source_is_tuner  # noqa: SLF001
+            for amplifier in amplifiers
+        ):
+            await self._async_update_tuner()
+
+    def _state_settings(self) -> list[str]:
+        """The settings of Main or the zone itself, only Power when it is off.
+
+        Main.Power is left out: async_ping requests it.
+        """
+        power = [f"{self._prefix}.Power"] if isinstance(self, NADZone) else []
+        if not self.is_on:
+            return power
+        settings = power + [
+            f"{self._prefix}.{name}" for name in _AMPLIFIER_STATE_SETTINGS
+        ]
+        if isinstance(self, NADZone) and self._follows_main:
+            # The zone plays the source of Main, also when Main is off
+            settings.append("Main.Source")
+        if self._source == _IPOD_SOURCE:
+            settings.append("Ipod.Enabled")
+        return settings
+
+    def _playing_settings(self) -> list[str]:
+        """The settings of what is playing, none when it is off."""
+        if not self.is_on:
+            return []
+        return self._source_settings()
+
+    def _source_settings(self) -> list[str]:
+        """The settings of what is playing on the current source, whether on or off.
+
+        UI first, which is of Main, then the iPod. Not the tuner: its state is requested
+        by the tuner itself.
+        """
+        settings: list[str] = []
+        if not isinstance(self, NADZone) or self._follows_main:
+            settings.extend(_UI_SETTINGS)
+        if self._source_is_ipod:
+            settings.extend(_IPOD_SETTINGS)
+        return settings
 
 
 class NADMultiZoneAmplifier(NADAmplifier):
@@ -1050,6 +1190,11 @@ class NADMultiZoneAmplifier(NADAmplifier):
         """Returns the zones of the amplifier."""
         return self._zones
 
+    @override
+    async def async_update_state(self) -> None:
+        """Requests the state of Main and its zones, as far as they need polling."""
+        await self._async_update_states([self, *(self._zones or [])])
+
 
 class NADZone(NADAmplifier):
     """A zone."""
@@ -1074,6 +1219,12 @@ class NADZone(NADAmplifier):
     def model(self) -> str | None:
         """The device model."""
         return self._parent_device.model
+
+    @property
+    @override
+    def sends_updates(self) -> bool:
+        """If the device sends updates by itself."""
+        return self._parent_device.sends_updates
 
     @property
     def zone_number(self) -> int:
@@ -1102,57 +1253,14 @@ class NADZone(NADAmplifier):
         """The source names by source, None if they are not known."""
         return self._parent_device.source_names
 
+    @override
+    async def async_update_state(self) -> None:
+        """Does nothing: the parent device requests the state of its zones."""
+
     @property
     def _follows_main(self) -> bool:
-        """If the zone plays what the main zone plays, which is source 11."""
-        return self.get_setting_value(f"{self._prefix}.Source") == 11
-
-    @property
-    @override
-    def title(self) -> str | None:
-        """Currently playing title in the zone, if known."""
-        if self._follows_main:
-            return self._parent_device.title
-        if self._source_is_tuner:
-            return self._parent_tuner._tuner_title()  # noqa: SLF001
-        if self._source_is_ipod:
-            return self._amplifier_content("Title")
-        return None  # UI.Title is only for the main zone
-
-    @property
-    @override
-    def artist(self) -> str | None:
-        """Currently playing artist in the zone, if known."""
-        if self._follows_main:
-            return self._parent_device.artist
-        if self._source_is_ipod:
-            return self._amplifier_content("Artist")
-        return None
-
-    @property
-    @override
-    def album(self) -> str | None:
-        """Currently playing album name in the zone, if known."""
-        if self._follows_main:
-            return self._parent_device.album
-        if self._source_is_ipod:
-            return self._amplifier_content("Album")
-        return None
-
-    @property
-    def channel(self) -> str | None:
-        """Channel the tuner is tuned in to, when the zone plays the tuner."""
-        if self._follows_main:
-            return getattr(self._parent_device, "channel", None)
-        if self._source_is_tuner:
-            return self._parent_tuner._tuner_channel()  # noqa: SLF001
-        return None
-
-    @property
-    def _parent_tuner(self) -> NADTuner:
-        """The parent device as tuner, only when it has a tuner."""
-        assert isinstance(self._parent_device, NADTuner)
-        return self._parent_device
+        """If the zone plays what Main plays, which is source 11."""
+        return self.get_setting_value(f"{self._prefix}.Source") == _MAIN_SOURCE
 
     @override
     def add_callback(
@@ -1210,20 +1318,26 @@ class NADTuner(NADDevice):
         await super()._async_setup()
 
         with contextlib.suppress(NADConnectionError):
-            await self.async_request_settings(
-                (
-                    "Tuner.Band",
-                    "Tuner.AM.Frequency",
-                    "Tuner.FM.Frequency",
-                    "Tuner.Preset",
-                )
-            )
+            await self.async_request_settings(_TUNER_SETTINGS)
 
         # The channel name and title, only those of the current band respond
         band = self.get_setting_value("Tuner.Band")
         if isinstance(band, str) and band in _TUNER_CONTENT_SETTINGS:
             with contextlib.suppress(NADConnectionError):
                 await self.async_request_settings(_TUNER_CONTENT_SETTINGS[band])
+
+    @override
+    async def async_update_state(self) -> None:
+        """Requests the tuner's settings, as far as they need polling, nothing when it is off."""
+        if self.is_on:
+            await self._async_update_tuner()
+
+    async def _async_update_tuner(self) -> None:
+        """Requests the tuner's state, as far as it needs polling."""
+        await self._async_request_polled(_TUNER_SETTINGS)
+        band = self.get_setting_value("Tuner.Band")
+        if isinstance(band, str) and band in _TUNER_CONTENT_SETTINGS:
+            await self._async_request_polled(_TUNER_CONTENT_SETTINGS[band])
 
     def get_band(self) -> str | None:
         """Gets the tuner band."""
@@ -1267,8 +1381,8 @@ class NADTuner(NADDevice):
 
     @property
     def title(self) -> str | None:
-        """Title of what the tuner is playing, if known."""
-        return self._tuner_title()
+        """Title of what the tuner is playing, if known, None when off."""
+        return self._tuner_title() if self.is_on else None
 
     def _tuner_title(self) -> str | None:
         """The title from the tuner, e.g. the RDS text."""
@@ -1294,8 +1408,8 @@ class NADTuner(NADDevice):
 
     @property
     def channel(self) -> str | None:
-        """Channel currently tuned in to."""
-        return self._tuner_channel()
+        """Channel currently tuned in to, None when off."""
+        return self._tuner_channel() if self.is_on else None
 
     def _tuner_channel(self) -> str | None:
         """The channel from the tuner, e.g. the RDS name."""
@@ -1325,40 +1439,8 @@ class NADReceiver(NADAmplifier, NADTuner):
 
     _device_type: str = "receiver"
 
-    @property
-    @override
-    def title(self) -> str | None:
-        """Currently playing title, if known."""
-        if self._source_is_tuner:
-            return self._tuner_title()
-        return self._amplifier_title()
-
-    @property
-    @override
-    def channel(self) -> str | None:
-        """Channel currently tuned in to, when the tuner is the selected source."""
-        if self._source_is_tuner:
-            return self._tuner_channel()
-        return None
-
 
 class NADMultiZoneReceiver(NADMultiZoneAmplifier, NADTuner):
     """A NAD device with a multi-zone amplifier and a tuner."""
 
     _device_type: str = "receiver"
-
-    @property
-    @override
-    def title(self) -> str | None:
-        """Currently playing title, if known."""
-        if self._source_is_tuner:
-            return self._tuner_title()
-        return self._amplifier_title()
-
-    @property
-    @override
-    def channel(self) -> str | None:
-        """Channel currently tuned in to, when the tuner is the selected source."""
-        if self._source_is_tuner:
-            return self._tuner_channel()
-        return None
