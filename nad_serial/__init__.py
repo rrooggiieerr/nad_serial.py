@@ -53,8 +53,17 @@ _BASE_SETTINGS: Final = (
     "Main.Version",
     "Main.Power",
 )
-# The settings of an amplifier or zone, without its prefix
-_AMPLIFIER_STATE_SETTINGS: Final = ("Volume", "Mute", "Source", "ListeningMode")
+# The settings of an amplifier or zone, without its prefix. With the volume limits and whether
+# the volume can be changed, which are needed to show the volume.
+_AMPLIFIER_STATE_SETTINGS: Final = (
+    "Volume",
+    "Volume.Min",
+    "Volume.Max",
+    "VolumeControl",
+    "Mute",
+    "Source",
+    "ListeningMode",
+)
 # What is playing, from the UI of Main or from the iPod
 _UI_SETTINGS: Final = ("UI.Title", "UI.Artist", "UI.Album")
 _IPOD_SETTINGS: Final = ("Ipod.Title", "Ipod.Artist", "Ipod.Album")
@@ -1182,7 +1191,7 @@ class NADMultiZoneAmplifier(NADAmplifier):
             await self.async_request_settings(
                 f"Zone{zone.zone_number}.{name}"
                 for zone in zones
-                for name in ("Power", "Volume", "Mute", "Source")
+                for name in ("Power", *_AMPLIFIER_STATE_SETTINGS)
             )
 
     @property

@@ -37,6 +37,9 @@ CONFIGS = {
         "settings": {
             "Main.Version": {"latest": "v2.00"},
             "Main.Volume": {"max": 10, "min": -80, "operators": "=+-?"},
+            # The volume limits the device reports
+            "Main.Volume.Max": {"operators": "?", "type": "number"},
+            "Main.Volume.Min": {"operators": "?", "type": "number"},
             # A setting in steps of 0.1
             "Main.Gain": {
                 "max": 0.5,
@@ -960,6 +963,26 @@ async def test_update_state_zones_same_source(
     commands = device_simulation.commands[sent:]
     assert commands.count("Tuner.Band?") == 1
     assert commands.count("Tuner.FM.RDSName?") == 1
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(values={"Zone2.Power": "On"})
+async def test_update_state_volume(url: str, device_simulation: SimulatedDevice):
+    """With the volume, its limits and whether it can be changed are requested."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneReceiver)
+    sent = len(device_simulation.commands)
+
+    await device.async_update_state()
+
+    assert {
+        "Main.Volume",
+        "Main.Volume.Min",
+        "Main.Volume.Max",
+        "Zone2.Volume",
+        "Zone2.VolumeControl",
+    } <= _requested(device_simulation, sent)
 
     await device.async_disconnect()
 
