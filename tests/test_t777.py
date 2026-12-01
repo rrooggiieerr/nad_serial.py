@@ -1,7 +1,7 @@
 """Tests for the NAD T777 receiver.
 
 Firmware v2.20 of the T777 added and removed settings. From v2.20 it reports its volume
-limits, for the main zone and Zone2 to Zone4.
+limits, for Main and Zone2 to Zone4.
 """
 
 import pytest

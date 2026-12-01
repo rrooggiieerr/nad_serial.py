@@ -1,6 +1,6 @@
 """Tests for the NAD M15HD surround preamplifier.
 
-From firmware v1.32 the M15HD reports its volume limits, for the main zone and Zone2. It
+From firmware v1.32 the M15HD reports its volume limits, for Main and Zone2. It
 has 9 sources and three extra zones.
 """
 

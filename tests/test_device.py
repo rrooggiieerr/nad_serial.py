@@ -675,7 +675,7 @@ _TUNER_PLAYING = {
 
 
 def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
-    """The device with the main zone on source 3, and what the iPod, tuner and UI play."""
+    """The device with Main on source 3, and what the iPod, tuner and UI play."""
     return {"values": {**_PLAYING, **_TUNER_PLAYING, "Main.Source": "3", **values}}
 
 
@@ -689,14 +689,14 @@ def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
         ),
         # The tuner
         (_zone_playing({"Zone2.Source": "10"}), ("News", None, None, "Radio 2")),
-        # Another source: UI is only for the main zone
+        # Another source: UI is only for Main
         (_zone_playing({"Zone2.Source": "3"}), (None, None, None, None)),
-        # What the main zone plays, here from UI
+        # What Main plays, here from UI
         (
             _zone_playing({"Zone2.Source": "11"}),
             ("UI title", "UI artist", "UI album", None),
         ),
-        # What the main zone plays, here the tuner
+        # What Main plays, here the tuner
         (
             _zone_playing({"Main.Source": "10", "Zone2.Source": "11"}),
             ("News", None, None, "Radio 2"),
@@ -709,7 +709,7 @@ async def test_playing_zone(
     device_simulation: SimulatedDevice,
     expected: tuple[str | None, str | None, str | None, str | None],
 ):
-    """A zone shows what it plays: the iPod, the tuner, or on source 11 what the main zone plays."""
+    """A zone shows what it plays: the iPod, the tuner, or on source 11 what Main plays."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADMultiZoneReceiver)
     assert device.zones is not None

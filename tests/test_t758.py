@@ -1,7 +1,7 @@
 """Tests for the NAD T758 receiver.
 
 The T758 reports changes on its own. From firmware v2.20 it reports its volume limits;
-before, the main zone goes down to -92 dB.
+before, Main goes down to -92 dB.
 """
 
 import pytest

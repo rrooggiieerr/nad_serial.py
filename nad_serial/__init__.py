@@ -1104,7 +1104,7 @@ class NADZone(NADAmplifier):
 
     @property
     def _follows_main(self) -> bool:
-        """If the zone plays what the main zone plays, which is source 11."""
+        """If the zone plays what Main plays, which is source 11."""
         return self.get_setting_value(f"{self._prefix}.Source") == 11
 
     @property
@@ -1117,7 +1117,7 @@ class NADZone(NADAmplifier):
             return self._parent_tuner._tuner_title()  # noqa: SLF001
         if self._source_is_ipod:
             return self._amplifier_content("Title")
-        return None  # UI.Title is only for the main zone
+        return None  # UI.Title is only for Main
 
     @property
     @override
