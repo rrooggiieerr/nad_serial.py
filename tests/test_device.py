@@ -638,18 +638,37 @@ _PLAYING = {
     "UI.Artist": "UI artist",
     "UI.Album": "UI album",
 }
+# UI doesn't show anything
+_NO_UI = {"UI.Title": "", "UI.Artist": "", "UI.Album": ""}
 
 
 @pytest.mark.parametrize(
     ("device_simulation", "expected"),
     [
         (
-            {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "5"}},
+            {
+                "values": {
+                    **_PLAYING,
+                    **_NO_UI,
+                    "Ipod.Enabled": "Yes",
+                    "Main.Source": "5",
+                }
+            },
             ("iPod title", "iPod artist", "iPod album"),
+        ),
+        # UI first
+        (
+            {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "5"}},
+            ("UI title", "UI artist", "UI album"),
         ),
         (
             {"values": {**_PLAYING, "Ipod.Enabled": "No", "Main.Source": "5"}},
             ("UI title", "UI artist", "UI album"),
+        ),
+        # Off
+        (
+            {"values": {**_PLAYING, "Main.Power": "Off", "Main.Source": "3"}},
+            (None, None, None),
         ),
         (
             {"values": {**_PLAYING, "Ipod.Enabled": "Yes", "Main.Source": "3"}},
@@ -661,7 +680,7 @@ _PLAYING = {
 async def test_playing(
     url: str, device_simulation: SimulatedDevice, expected: tuple[str, str, str]
 ):
-    """On source 5 with the iPod enabled, what is playing comes from the iPod, else from the UI."""
+    """What is playing comes from UI first, then on source 5 from the iPod, nothing when off."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADAmplifier)
 
@@ -679,7 +698,15 @@ _TUNER_PLAYING = {
 
 def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
     """The device with Main on source 3, and what the iPod, tuner and UI play."""
-    return {"values": {**_PLAYING, **_TUNER_PLAYING, "Main.Source": "3", **values}}
+    return {
+        "values": {
+            **_PLAYING,
+            **_TUNER_PLAYING,
+            "Main.Source": "3",
+            "Zone2.Power": "On",
+            **values,
+        }
+    }
 
 
 @pytest.mark.parametrize(
@@ -699,10 +726,31 @@ def _zone_playing(values: dict[str, str]) -> dict[str, Any]:
             _zone_playing({"Zone2.Source": "11"}),
             ("UI title", "UI artist", "UI album", None),
         ),
-        # What Main plays, here the tuner
+        # What Main plays, here the tuner, UI first
         (
             _zone_playing({"Main.Source": "10", "Zone2.Source": "11"}),
+            ("UI title", "UI artist", "UI album", "Radio 2"),
+        ),
+        (
+            _zone_playing({**_NO_UI, "Main.Source": "10", "Zone2.Source": "11"}),
             ("News", None, None, "Radio 2"),
+        ),
+        # What Main plays while Main is off
+        (
+            _zone_playing(
+                {
+                    **_NO_UI,
+                    "Main.Power": "Off",
+                    "Main.Source": "10",
+                    "Zone2.Source": "11",
+                }
+            ),
+            ("News", None, None, "Radio 2"),
+        ),
+        # Off
+        (
+            _zone_playing({"Zone2.Power": "Off", "Zone2.Source": "10"}),
+            (None, None, None, None),
         ),
     ],
     indirect=["device_simulation"],
