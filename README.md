@@ -88,6 +88,7 @@ Additionally, NAD Serial includes untested configuration files for the following
 - C328
 - C338
 - C356
+- C356BEE
 - C368
 - C388
 
