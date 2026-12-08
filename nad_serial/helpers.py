@@ -38,9 +38,13 @@ def parse_value(setting: str, value: str, config: dict[str, Any]) -> ValueType |
     if config["type"] not in ["string", "enum"] and value in ["None", "Unknown"]:
         return None
 
-    if config["type"] in ["boolean", "enum"] and value not in config["values"]:
+    if (config["type"] == "boolean" and value not in config["values"]) or (
+        # The device may use another case than the configuration, e.g. TUNER for Tuner
+        config["type"] == "enum"
+        and value.casefold() not in (v.casefold() for v in config["values"])
+    ):
         logger.warning(
-            "%s returned an unsupported value \"%s|'. %s",
+            '%s returned an unsupported value "%s". %s',
             setting,
             value,
             REPORT_MESSAGE,
