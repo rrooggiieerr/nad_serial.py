@@ -643,7 +643,8 @@
 				"PLIIMusic",
 				"SurroundEX",
 				"NEO6Cinema",
-				"NEO6Music"
+				"NEO6Music",
+				"DolbySurround"
 			]
 		},
 		"Main.ListeningMode.Analog": {
@@ -1085,7 +1086,7 @@
 			"type": "number"
 		},
 		"Main.Version": {
-			"latest": "v1.32"
+			"latest": "v1.37"
 		},
 		"Main.Video.3D": {
 			"description": "Whether the video input is 3D",
@@ -1156,7 +1157,8 @@
 				"Main.Volume.Min",
 				-99
 			],
-			"operators": "=+-?"
+			"operators": "=+-?",
+			"step": 0.5
 		},
 		"Main.Volume.Max": {
 			"description": "The Main maximum volume in dB",
