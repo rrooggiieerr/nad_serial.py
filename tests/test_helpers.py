@@ -97,6 +97,11 @@ _STRING = {"operators": "?", "type": "string"}
         ("Unknown", _BOOLEAN_LIST, None),
         ("PLIIMovie", _ENUM, "PLIIMovie"),
         ("None", _ENUM, "None"),  # A value of the enum, not a missing value
+        (
+            "PLIIMOVIE",
+            _ENUM,
+            "PLIIMOVIE",
+        ),  # Another case than the config isn't reported
         ("T755", _STRING, "T755"),
         ("None", _STRING, "None"),
         ("Unknown", _STRING, "Unknown"),
