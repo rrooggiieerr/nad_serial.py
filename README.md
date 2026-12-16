@@ -23,23 +23,24 @@ over serial (RS-232) or Ethernet (telnet).
 - Reads the source names on supported devices.
 - Supports zones on multi-zone amplifiers and receivers.
 
-## Supported protocol
+## Supported devices
+
+### Supported protocol
 
 If your device follows the second generation NAD protocol (v2.x), it is supported by NAD Serial.
-This protocol is used by NAD amplifiers, tuners and receivers with a serial (RS-232) or Ethernet
-port.
+This protocol is used by NAD amplifiers, tuners and receivers with a serial (RS-232) or Ethernet port.
 
-The binary protocol that some NAD devices, like the D-series, use on TCP port 50001 is not
-supported.
+The binary protocol that some NAD devices, like the D-series, use on TCP port 50001 is not supported.
 
-The serial and Ethernet commands are identical. All communication is plain ASCII text. Every
-command and response has the format:
+The serial and Ethernet commands are identical.
+All communication is plain ASCII text.
+Every command and response has the format:
 
 `<Prefix>.<Variable><Operator><Value>`
 
-The prefix groups related variables, e.g. `Main`, `Zone2`, `Source1` or `Tuner`. Prefix and
-variable together name a setting, e.g. `Main.Volume`. Every message is terminated by a carriage
-return and/or line feed.
+The prefix groups related variables, e.g. `Main`, `Zone2`, `Source1` or `Tuner`.
+Prefix and variable together name a setting, e.g. `Main.Volume`.
+Every message is terminated by a carriage return and/or line feed.
 
 | Operator | Meaning | Example |
 |---|---|---|
@@ -50,54 +51,25 @@ return and/or line feed.
 
 The device responds with the `=` operator and the resulting value, e.g. `Main.Volume=-30`.
 
-## Supported devices
+### Tested devices
 
 The following devices are known to work:
 
-**Amplifiers:**
+- Amplifiers: C356BEE, C399
+- Receivers: T748, T755, and T757
 
-- C399
+### Untested devices
 
-**Receivers:**
+The integration also includes untested configuration files for the following devices:
 
-- T755
-- T757
+- Amplifiers: C328, C338, C356, C368, C388, and C390DD
+- Receivers: C725BEE, T758, T765, T775, T777, T778, T785, and T787
+- Surround preamplifiers: M15HD, M17, M51, T175, and T187
+- Tuners: C427
 
-Additionally, NAD Serial includes untested configuration files for the following devices:
+### Other devices
 
-**Receivers:**
-
-- T758
-- T765
-- T775
-- T777
-- T778
-- T785
-- T787
-
-**Surround preamplifiers:**
-
-- M15HD
-- M17
-- M51
-- T175
-- T187
-
-**Amplifiers:**
-
-- C328
-- C338
-- C356
-- C356BEE
-- C368
-- C388
-
-**Tuners:**
-
-- C427
-
-Other NAD devices that use the [supported protocol](#supported-protocol) should work too, with a
-basic set of settings: power, model, version, volume, mute and source.
+Other NAD devices that use the [supported protocol](#supported-protocol) should work too, with a basic set of settings: power, model, version, volume, mute and source.
 
 ## Connecting
 
