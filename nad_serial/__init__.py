@@ -599,7 +599,7 @@ class NADDevice:
 
         async with self._request_lock:
             loop = asyncio.get_running_loop()
-            future = loop.create_future()
+            future: asyncio.Future[ValueType | None] = loop.create_future()
 
             logger.debug("Sending %s", request.strip())
             try:
