@@ -35,8 +35,19 @@ def parse_value(setting: str, value: str, config: dict[str, Any]) -> ValueType |
     # An empty value means no value, except for a string
     if value == "" and config["type"] != "string":
         return None
-    if config["type"] not in ["string", "enum"] and value in ["None", "Unknown"]:
+    if config["type"] not in ["string", "enum"] and value in [
+        "MUTE",
+        "None",
+        "Unknown",
+    ]:
         return None
+
+    if (
+        config["type"].startswith("number")
+        and (unit := config.get("unit"))
+        and value.endswith(unit)
+    ):
+        value = value.removesuffix(unit)
 
     if (config["type"] == "boolean" and value not in config["values"]) or (
         # The device may use another case than the configuration, e.g. TUNER for Tuner

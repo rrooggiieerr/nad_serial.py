@@ -1,8 +1,11 @@
 """Tests for the NAD M51 DAC.
 
 The M51 reports its firmware version with a capital V, e.g. V1.50. Its sources have fixed
-names, some with a space, and its volume is set directly between -90 and 10 dB.
+names, some with a space, and its volume is set directly between -90 and 10 dB. It reports the
+volume with a dB suffix, e.g. -40dB, and as MUTE while muted.
 """
+
+import asyncio
 
 import pytest
 
@@ -12,7 +15,7 @@ from nad_serial.exceptions import NADCommandError
 from .simulation import SimulatedDevice
 
 BUILD = "M51"
-VALUES = {"Main.Volume": "-40", "Main.Source": "USB"}
+VALUES = {"Main.Volume": "-40dB", "Main.Source": "USB"}
 
 
 async def test_source_names(url: str, device_simulation: SimulatedDevice):
@@ -38,6 +41,23 @@ async def test_source_names(url: str, device_simulation: SimulatedDevice):
         await device.async_set_source(1)
     with pytest.raises(NADCommandError):
         await device.async_set_source("HDMI")
+
+    await device.async_disconnect()
+
+
+async def test_volume_responses(url: str, device_simulation: SimulatedDevice):
+    """The volume has a dB suffix and is unavailable while muted."""
+    device = await NADDevice.async_connect(url)
+
+    assert device.volume == -40
+
+    device_simulation.send("Main.Volume=+1dB")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.volume == 1
+
+    device_simulation.send("Main.Volume=MUTE")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.volume is None
 
     await device.async_disconnect()
 
