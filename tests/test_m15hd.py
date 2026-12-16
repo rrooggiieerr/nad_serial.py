@@ -1,8 +1,10 @@
 """Tests for the NAD M15HD surround preamplifier.
 
-From firmware v1.32 the M15HD reports its volume limits, for Main and Zone2. It
-has 9 sources and three extra zones.
+From firmware v1.32 the M15HD reports its volume limits, for Main and Zone2. Its
+volume changes in steps of 0.5 dB. It has 9 sources and three extra zones.
 """
+
+import asyncio
 
 import pytest
 
@@ -33,6 +35,33 @@ async def test_source_max(url: str, device_simulation: SimulatedDevice):
     with pytest.raises(NADCommandError):
         await device.async_set_source(10)
     assert await device.async_set_source(9)
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    values={"Main.Volume.Min": "-89.5", "Main.Volume.Max": "14.5"}
+)
+async def test_volume_half_db(url: str, device_simulation: SimulatedDevice):
+    """The volume is set and read in steps of 0.5 dB.
+
+    See https://github.com/rrooggiieerr/homeassistant-nad/issues/39
+    """
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    assert await device.async_set_volume(-26.5)
+    assert "Main.Volume=-26.5" in device_simulation.commands
+    assert device.volume == -26.5
+    assert await device.async_set_volume(-26)
+    assert "Main.Volume=-26" in device_simulation.commands
+    assert device.volume == -26
+    with pytest.raises(NADCommandError):
+        await device.async_set_volume(-26.3)
+
+    device_simulation.send("Main.Volume=-27.5")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.volume == -27.5
 
     await device.async_disconnect()
 
