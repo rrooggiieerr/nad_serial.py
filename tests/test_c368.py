@@ -1,8 +1,11 @@
 """Tests for the NAD C368 amplifier.
 
 The C368 reports its number of sources in Main.Sources, with 10 as the fallback, and sets
-its volume directly between -70 and 10 dB.
+its volume directly between -70 and 10 dB. While it starts up it can report an invalid volume,
+e.g. 100456%.
 """
+
+import asyncio
 
 import pytest
 
@@ -33,5 +36,27 @@ async def test_volume_set(url: str, device_simulation: SimulatedDevice):
         await device.async_set_volume(11)
     with pytest.raises(NADCommandError):
         await device.async_set_volume(-71)
+
+    await device.async_disconnect()
+
+
+async def test_invalid_volume_at_startup(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """An invalid volume while starting up is reported, and the next valid volume is read.
+
+    See https://github.com/rrooggiieerr/homeassistant-nad/issues/34
+    """
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    device_simulation.send("Main.Volume=100456%")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.volume is None
+    assert "Main.Volume returned an invalid number" in caplog.text
+
+    device_simulation.send("Main.Volume=-13.0")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.volume == -13
 
     await device.async_disconnect()
