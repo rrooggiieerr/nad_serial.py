@@ -44,7 +44,9 @@
 				"On"
 			]
 		},
-		"Main.Version": null,
+		"Main.Version": {
+			"latest": "V1.02"
+		},
 		"Main.Volume": {
 			"max": null,
 			"min": null,

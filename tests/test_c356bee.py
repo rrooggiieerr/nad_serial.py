@@ -2,7 +2,7 @@
 
 The C356BEE is a C356 that reports changes on its own. Its sources are CD, TUNER, DISC/MDC, AUX,
 TAPE2 and MP, in capitals as the device reports them. Like the C356, its volume can only be stepped
-with `+` and `-`, and it doesn't report its firmware version.
+with `+` and `-`. It reports its firmware version with a capital V, e.g. V1.02.
 """
 
 import asyncio
@@ -69,11 +69,10 @@ async def test_volume_steps_only(url: str, device_simulation: SimulatedDevice):
     await device.async_disconnect()
 
 
-async def test_no_firmware_version(url: str, device_simulation: SimulatedDevice):
-    """The C356BEE doesn't report its firmware version."""
+async def test_firmware_version(url: str, device_simulation: SimulatedDevice):
+    """The firmware version is reported with a capital V."""
     device = await NADDevice.async_connect(url)
 
-    assert not device.supports_setting("Main.Version")
-    assert device.firmware_version is None
+    assert device.firmware_version == "V1.02"
 
     await device.async_disconnect()
