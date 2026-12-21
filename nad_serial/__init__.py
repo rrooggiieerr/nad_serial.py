@@ -238,10 +238,18 @@ class NADDevice:
         build = await NADDevice._async_request_setting_value(
             _DEVICE_TYPE_DETECTION_SETTINGS["build"], connection
         )
-        if not build:
-            build = await NADDevice._async_request_setting_value(
-                _DEVICE_TYPE_DETECTION_SETTINGS["model"], connection
-            )
+        model = await NADDevice._async_request_setting_value(
+            _DEVICE_TYPE_DETECTION_SETTINGS["model"], connection
+        )
+
+        # A build begins with the model, e.g. T758_PG536M_DAB. Some devices answer something else,
+        # e.g. the T747 answers Unknown while it's on.
+        if (
+            isinstance(model, str)
+            and model
+            and not (isinstance(build, str) and build.split("_")[0] == model)
+        ):
+            build = model
 
         if not isinstance(build, str):
             build = build_hint

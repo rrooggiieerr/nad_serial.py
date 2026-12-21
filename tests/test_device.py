@@ -194,6 +194,16 @@ async def test_connect_build_hint(url: str, device_simulation: SimulatedDevice):
     await device.async_disconnect()
 
 
+@pytest.mark.simulated_device(values={"Main.Build": "Unknown"})
+async def test_connect_build_unknown(url: str, device_simulation: SimulatedDevice):
+    """A device that answers a build that isn't of its model is connected with its model."""
+    device = await NADDevice.async_connect(url)
+
+    assert device.build == "X100"
+
+    await device.async_disconnect()
+
+
 @pytest.mark.simulated_device(**_NO_MODEL)
 async def test_connect_no_build(url: str, device_simulation: SimulatedDevice):
     """Without a build, a model or a build hint, connecting fails."""
