@@ -1,0 +1,179 @@
+name: Report an issue with NAD Serial
+description: Report an issue with the NAD Serial library
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue. The more of the information below you provide, the faster the issue can be solved.
+
+        Is the issue with the Home Assistant integration rather than the library, for example with entities or setting up the device? Then report it on [the NAD integration](https://github.com/rrooggiieerr/homeassistant-nad/issues/new/choose) instead.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: >-
+            I searched the [existing issues](https://github.com/rrooggiieerr/nad_serial.py/issues?q=is%3Aissue)
+            and this issue isn't reported yet.
+          required: true
+  - type: textarea
+    id: problem
+    validations:
+      required: true
+    attributes:
+      label: The problem
+      description: >-
+        Describe what you were trying to do, what you expected to happen,
+        and what happened instead.
+  - type: textarea
+    id: reproduce
+    validations:
+      required: false
+    attributes:
+      label: Steps to reproduce
+      description: >-
+        If the problem can be reproduced, list the steps to do so, or add a
+        short piece of code.
+      placeholder: |
+        1. Connect to the device with ...
+        2. Call ...
+        3. See ...
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Device
+  - type: input
+    id: device_model
+    validations:
+      required: true
+    attributes:
+      label: Which NAD device are you using?
+      placeholder: T757
+  - type: input
+    id: build
+    validations:
+      required: false
+    attributes:
+      label: What does the device answer to Main.Build? and Main.Model?
+      description: >-
+        The build tells which configuration files the library uses. It's in the
+        debug log, and in the Home Assistant diagnostics.
+      placeholder: "Main.Build=T757_PG536M_DAB, Main.Model=T757"
+  - type: input
+    id: firmware_version
+    validations:
+      required: false
+    attributes:
+      label: What is the firmware version of the device?
+      description: >-
+        The answer to Main.Version?, or the version shown in the setup menu of
+        the device.
+      placeholder: v2.20
+  - type: dropdown
+    id: connection
+    validations:
+      required: true
+    attributes:
+      label: How is the device connected?
+      options:
+        - USB to serial adapter
+        - Ethernet (telnet)
+        - Serial to Ethernet or Wi-Fi bridge
+        - ESPHome Serial Proxy
+        - Other
+  - type: input
+    id: mac_address
+    validations:
+      required: false
+    attributes:
+      label: What are the first 6 characters of the MAC address?
+      description: >-
+        For devices with an Ethernet port. This helps to narrow down the MAC
+        address range of NAD devices to improve discovery in the Home Assistant
+        integration.
+      placeholder: "90:56:82"
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Environment
+  - type: input
+    id: library_version
+    validations:
+      required: true
+    attributes:
+      label: What version of NAD Serial has the issue?
+      description: >-
+        Run `pip show nad_serial`. In Home Assistant, the version is in the
+        requirements of the NAD integration in the diagnostics.
+      placeholder: 0.0.3
+  - type: input
+    id: library_last_working
+    validations:
+      required: false
+    attributes:
+      label: What was the last working version of NAD Serial?
+      description: If you know it. Otherwise, leave it blank.
+  - type: dropdown
+    id: usage
+    validations:
+      required: true
+    attributes:
+      label: How do you use NAD Serial?
+      options:
+        - With the NAD Home Assistant integration
+        - In my own code
+        - Other
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Details
+  - type: textarea
+    id: debug_log
+    validations:
+      required: false
+    attributes:
+      label: Debug log
+      description: |
+        The commands sent and the answers of the device, from the `nad_serial` logger at debug level. In your own code:
+
+        ```python
+        import logging
+
+        logging.basicConfig()
+        logging.getLogger("nad_serial").setLevel(logging.DEBUG)
+        ```
+
+        In Home Assistant, select **Enable debug logging** on the NAD integration, reproduce the problem, and select **Disable debug logging**.
+      placeholder: Drag the debug log file here, or paste the lines.
+      render: text
+  - type: textarea
+    id: additional_information
+    validations:
+      required: false
+    attributes:
+      label: Additional information
+      description: >-
+        Anything else that could help, like the Home Assistant diagnostics or
+        changes to your setup around the time the problem started.
+
+  - type: checkboxes
+    id: donation
+    attributes:
+      label: Supporting this project
+      options:
+        - label: >-
+            I understand that a lot of time and effort goes into developing
+            and maintaining this library, and I'll consider supporting its
+            continued development by
+            [sponsoring on GitHub](https://github.com/sponsors/rrooggiieerr) or
+            [buying a coffee ☕️](https://www.buymeacoffee.com/rrooggiieerr).
+  - type: markdown
+    attributes:
+      value: |
+        [![GitHub Sponsors](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=%23EA4AAA)](https://github.com/sponsors/rrooggiieerr) [![BuyMeCoffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/rrooggiieerr)
+
+        For other ways to contribute, see [Contributing and supporting this project](https://github.com/rrooggiieerr/nad_serial.py#contributing-and-supporting-this-project).
