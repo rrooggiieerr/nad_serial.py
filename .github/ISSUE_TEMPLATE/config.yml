@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: NAD Home Assistant integration
+    url: https://github.com/rrooggiieerr/homeassistant-nad/issues/new/choose
+    about: Report issues with the Home Assistant integration, like entities or setting up the device.
+  - name: Configuration files
+    url: https://github.com/rrooggiieerr/nad_serial.py/blob/main/nad_serial/configs/README.md
+    about: Read how the device configuration files work, to correct or add one yourself.
