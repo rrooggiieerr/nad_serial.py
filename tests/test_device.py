@@ -1144,6 +1144,22 @@ async def test_cable_unplugged(url: str, device_simulation: SimulatedDevice):
     await device.async_disconnect()
 
 
+async def test_ping_garbled_response(url: str, device_simulation: SimulatedDevice):
+    """A ping with a garbled answer succeeds once, until the device answers correctly again."""
+    device = await NADDevice.async_connect(url)
+
+    device_simulation.garble("Main.Power")
+    assert await device.async_ping()
+    device_simulation.garble("Main.Power")
+    assert not await device.async_ping()
+
+    assert await device.async_set_volume(-20)
+    device_simulation.garble("Main.Power")
+    assert await device.async_ping()
+
+    await device.async_disconnect()
+
+
 @both_transports
 async def test_connection_lost(url: str, device_simulation: SimulatedDevice):
     """A pulled cable or lost network connection is noticed, and commands fail."""
