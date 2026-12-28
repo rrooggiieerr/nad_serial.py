@@ -5,13 +5,10 @@
 	"sends_updates": true,
 	"settings": {
 		"Main.Action": {
-			"description": "BluOS Service Mode (if card present)",
-			"operators": "=+-?",
+			"description": "Reset to factory settings",
+			"operators": "=",
 			"type": "enum",
 			"values": [
-				"BluOSServiceMode",
-				"BluOSUpgrade",
-				"BluOSFactoryReset",
 				"FactoryReset"
 			]
 		},
@@ -33,9 +30,24 @@
 				"On"
 			]
 		},
+		"Main.BT.Mode": {
+			"description": "Set the Bluetooth mode",
+			"operators": "=?",
+			"type": "enum",
+			"values": [
+				"Off",
+				"Sink",
+				"Source"
+			]
+		},
 		"Main.BT.Name": {
 			"description": "Set the Bluetooth Friendly name",
 			"operators": "=?",
+			"type": "string"
+		},
+		"Main.BT.Version": {
+			"description": "Get the Bluetooth firmware version",
+			"operators": "?",
 			"type": "string"
 		},
 		"Main.BTWorkMode": {
@@ -53,21 +65,21 @@
 			"type": "enum",
 			"unit": "dB",
 			"values": [
-				"-7.0L",
-				"-6.0L",
-				"-5.0L",
-				"-4.0L",
-				"-3.0L",
-				"-2.0L",
-				"-1.0L",
+				"-7L",
+				"-6L",
+				"-5L",
+				"-4L",
+				"-3L",
+				"-2L",
+				"-1L",
 				"0",
-				"-1.0R",
-				"-2.0R",
-				"-3.0R",
-				"-4.0R",
-				"-5.0R",
-				"-6.0R",
-				"-7.0R"
+				"-1R",
+				"-2R",
+				"-3R",
+				"-4R",
+				"-5R",
+				"-6R",
+				"-7R"
 			]
 		},
 		"Main.Bass": {
@@ -85,6 +97,7 @@
 			"operators": "=+-?",
 			"type": "number"
 		},
+		"Main.Build": null,
 		"Main.ControlStandby": {
 			"description": "Keep RS-232 interface active in standby",
 			"operators": "=+-?",
@@ -94,14 +107,13 @@
 				"On"
 			]
 		},
-		"Main.DigitalOut.Rate": {
-			"description": "Set the digital out sample rate",
+		"Main.Display": {
+			"description": "Keep the display on, or turn it on temporarily",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"On",
+				"Temp"
 			]
 		},
 		"Main.Filters": {
@@ -115,18 +127,18 @@
 		},
 		"Main.IR.Channel": {
 			"description": "Set the IR Channel for the front IR sensor",
-			"max": 4,
+			"max": 3,
 			"min": 0,
 			"operators": "=+-?",
 			"type": "number"
 		},
-		"Main.Polarity": {
-			"description": "Set polarity Positive",
+		"Main.IR.LearningDevice": {
+			"description": "Set the device the IR learning applies to",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"Positive",
-				"Negative"
+				"Amp",
+				"BLS"
 			]
 		},
 		"Main.PreoutSub": {
@@ -138,10 +150,11 @@
 				"Subwoofer"
 			]
 		},
+		"Main.Serial": null,
 		"Main.Source": {
 			"max": [
 				"Main.Sources",
-				10
+				16
 			]
 		},
 		"Main.Sources": {
@@ -184,12 +197,17 @@
 			"type": "number",
 			"unit": "dB"
 		},
+		"Main.VFD.Version": {
+			"description": "Get the front panel display firmware version",
+			"operators": "?",
+			"type": "string"
+		},
 		"Main.Version": {
 			"latest": "V2.02"
 		},
 		"Main.Volume": {
-			"max": 10,
-			"min": -70,
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
 			"step": 0.5
 		},
@@ -202,24 +220,6 @@
 				"Percent"
 			]
 		},
-		"Source1.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
-			"operators": "=+-?",
-			"type": "enum",
-			"values": [
-				"48",
-				"96",
-				"192"
-			]
-		},
-		"Source1.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
-			"operators": "=+-?",
-			"type": "number",
-			"unit": "dB"
-		},
 		"Source1.Enabled": {
 			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
 			"operators": "=+-?",
@@ -229,26 +229,36 @@
 				"Yes"
 			]
 		},
+		"Source1.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source1.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source10.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source1.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source1.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source10.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source1.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -261,26 +271,288 @@
 				"Yes"
 			]
 		},
+		"Source10.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source10.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source2.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source10.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source10.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source2.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source10.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source11.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source11.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source11.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source11.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source11.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source11.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source12.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source12.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source12.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source12.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source12.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source12.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source13.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source13.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source13.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source13.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source13.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source13.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source14.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source14.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source14.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source14.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source14.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source14.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source15.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source15.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source15.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source15.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source15.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source15.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
+		},
+		"Source16.Enabled": {
+			"description": "This is actually multiple variables, one for each source. Example: Source5.Enable",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"No",
+				"Yes"
+			]
+		},
+		"Source16.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
+		"Source16.Name": {
+			"description": "Set the source name",
+			"operators": "=?",
+			"type": "string"
+		},
+		"Source16.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source16.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source16.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -293,26 +565,36 @@
 				"Yes"
 			]
 		},
+		"Source2.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source2.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source3.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source2.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source2.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source3.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source2.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -325,26 +607,36 @@
 				"Yes"
 			]
 		},
+		"Source3.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source3.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source4.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source3.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source3.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source4.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source3.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -357,26 +649,36 @@
 				"Yes"
 			]
 		},
+		"Source4.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source4.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source5.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source4.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source4.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source5.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source4.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -389,26 +691,36 @@
 				"Yes"
 			]
 		},
+		"Source5.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source5.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source6.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source5.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source5.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source6.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source5.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -421,26 +733,36 @@
 				"Yes"
 			]
 		},
+		"Source6.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source6.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source7.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source6.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source6.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source7.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source6.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -453,26 +775,36 @@
 				"Yes"
 			]
 		},
+		"Source7.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source7.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source8.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source7.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source7.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source8.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source7.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -485,26 +817,36 @@
 				"Yes"
 			]
 		},
+		"Source8.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source8.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
 		},
-		"Source9.ADCSampleRate": {
-			"description": "This only applies to analog sources. For Phono inputs the value is fixed at 48.",
+		"Source8.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source8.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
 			"operators": "=+-?",
 			"type": "enum",
 			"values": [
-				"48",
-				"96",
-				"192"
+				"Variable",
+				"Fixed"
 			]
 		},
-		"Source9.AnalogGain": {
-			"description": "This only applies to analog sources and is similar to the \"Balance.Leveltrim\" and \"Single_Ended.Leveltrim\" variables of the C390. The valid values of this variable depend on the input type.",
-			"max": 0,
-			"min": -20,
+		"Source8.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
 			"operators": "=+-?",
+			"step": 0.5,
 			"type": "number",
 			"unit": "dB"
 		},
@@ -517,10 +859,38 @@
 				"Yes"
 			]
 		},
+		"Source9.Input": {
+			"description": "Get the input of the source",
+			"operators": "?",
+			"type": "string"
+		},
 		"Source9.Name": {
 			"description": "Set the source name",
 			"operators": "=?",
 			"type": "string"
+		},
+		"Source9.Slot": {
+			"description": "Get the slot of the source: 0 for a built-in input, 1 or 2 for an MDC card",
+			"operators": "?",
+			"type": "number"
+		},
+		"Source9.VolumeControl": {
+			"description": "Set the volume control of the source Variable/Fixed",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Variable",
+				"Fixed"
+			]
+		},
+		"Source9.VolumeFixed": {
+			"description": "Set the fixed volume of the source in dB",
+			"max": 12,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5,
+			"type": "number",
+			"unit": "dB"
 		}
 	}
 }
