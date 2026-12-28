@@ -1,7 +1,7 @@
 """Tests for the NAD C368 amplifier.
 
-The C368 reports its number of sources in Main.Sources, with 10 as the fallback, and sets
-its volume directly between -70 and 10 dB. It reports its firmware version with a capital V, e.g.
+The C368 reports its number of sources in Main.Sources, with 16 as the fallback, and sets
+its volume directly between -80 and 12 dB. It reports its firmware version with a capital V, e.g.
 V2.02. While it starts up it can report an invalid volume, e.g. 100456%.
 """
 
@@ -21,11 +21,30 @@ VALUES = {"Main.Volume": "-40", "Main.Sources": "6", "Main.Source": "1"}
 async def test_async_read_device_config_c368():
     device_config = await configs.async_read_device_config("C368")
     assert device_config["settings"]["Main.Sources"]["operators"] == "?"
-    assert device_config["settings"]["Main.Source"]["max"] == ["Main.Sources", 10]
+    assert device_config["settings"]["Main.Source"]["max"] == ["Main.Sources", 16]
+
+
+async def test_firmware_settings_c368():
+    """The settings follow MCU firmware v1.75 and v2.02, not the older command list."""
+    settings = (await configs.async_read_device_config("C368"))["settings"]
+    for name in (
+        "Main.Build",
+        "Main.Serial",
+        "Main.DigitalOut.Rate",
+        "Main.Polarity",
+        "Source1.ADCSampleRate",
+        "Source1.AnalogGain",
+    ):
+        assert name not in settings
+    assert settings["Main.Balance"]["values"][0] == "-7L"
+    assert settings["Main.IR.Channel"]["max"] == 3
+    assert settings["Main.Action"]["values"] == ["FactoryReset"]
+    assert settings["Source16.VolumeFixed"]["min"] == -80
+    assert settings["Source16.Slot"]["operators"] == "?"
 
 
 async def test_volume_set(url: str, device_simulation: SimulatedDevice):
-    """The volume is set directly with `=`, within -70 to 10 dB."""
+    """The volume is set directly with `=`, within -80 to 12 dB."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADAmplifier)
 
@@ -33,9 +52,9 @@ async def test_volume_set(url: str, device_simulation: SimulatedDevice):
     assert "Main.Volume=-20" in device_simulation.commands
     assert device.volume == -20
     with pytest.raises(NADCommandError):
-        await device.async_set_volume(11)
+        await device.async_set_volume(13)
     with pytest.raises(NADCommandError):
-        await device.async_set_volume(-71)
+        await device.async_set_volume(-81)
 
     await device.async_disconnect()
 
@@ -67,5 +86,19 @@ async def test_invalid_volume_at_startup(
     device_simulation.send("Main.Volume=-13.0")
     await asyncio.sleep(0.05)  # Let the reader loop handle the line
     assert device.volume == -13
+
+    await device.async_disconnect()
+
+
+async def test_volume_fixed_with_space(url: str, device_simulation: SimulatedDevice):
+    """The C368 replies to SourceN.VolumeFixed with a space before the `=`.
+
+    E.g. `Source1.VolumeFixed =-20.0`. The space is ignored.
+    """
+    device = await NADDevice.async_connect(url)
+
+    device_simulation.send("Source1.VolumeFixed =-20.0")
+    await asyncio.sleep(0.05)  # Let the reader loop handle the line
+    assert device.get_setting_value("Source1.VolumeFixed") == -20
 
     await device.async_disconnect()
