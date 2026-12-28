@@ -184,6 +184,9 @@
 			"type": "number",
 			"unit": "dB"
 		},
+		"Main.Version": {
+			"latest": "V2.02"
+		},
 		"Main.Volume": {
 			"max": 10,
 			"min": -70,
