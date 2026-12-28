@@ -273,6 +273,7 @@ class SimulatedDevice:
         self._loading: asyncio.Task[None] | None = None
         self._pending = ""
         self._received = ""
+        self._garbled: set[str] = set()
         # Every command the library sent, for assertions
         self.commands: list[str] = []
 
@@ -308,6 +309,10 @@ class SimulatedDevice:
         """Lets the device send raw bytes, e.g. a line garbled in transmission."""
         self._endpoint.write_bytes(data)
 
+    def garble(self, setting: str) -> None:
+        """Garbles the next answer for the setting, e.g. *\xa5\xb9\xb9Power=Off for Main.Power."""
+        self._garbled.add(setting.lower())
+
     def disconnect(self) -> None:
         """Drops the connection: a removed USB to serial adapter, or a closed network connection."""
         self._endpoint.disconnect()
@@ -341,7 +346,14 @@ class SimulatedDevice:
         for line in lines:
             if line:
                 self.commands.append(line)
-                if (reply := self._answer(line)) is not None:
+                if (reply := self._answer(line)) is None:
+                    continue
+                key = reply.split("=", 1)[0].lower()
+                if key in self._garbled:
+                    self._garbled.discard(key)
+                    garbled = b"*\xa5\xb9\xb9" + reply.split(".", 1)[1].encode("ascii")
+                    self._endpoint.write_bytes(garbled + b"\r")
+                else:
                     self._endpoint.write(f"{reply}\r")
 
     async def _async_load(self) -> None:

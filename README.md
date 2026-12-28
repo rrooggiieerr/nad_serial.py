@@ -100,6 +100,11 @@ which protocol the bridge supports.
 Install [ESPHome Serial Proxy](https://esphome.io/components/serial_proxy/) on an ESP32 and use
 `esphome://<ip address>:<port>/?port_name=<port name>` as the URL.
 
+Connect the device to a hardware UART of the ESP32 and configure it for 115200 baud, 8N1. Avoid an
+ESP8266: it has no spare hardware UART, and a software UART at 115200 baud garbles responses, which
+makes the device appear unavailable at times. If you have to use an ESP8266, use its hardware UART
+and disable logging over serial with `baud_rate: 0` in the `logger` configuration.
+
 ## Installation
 
 Install NAD Serial with pip:

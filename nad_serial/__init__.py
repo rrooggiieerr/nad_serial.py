@@ -117,6 +117,10 @@ class NADDevice:
     _request_lock: asyncio.Lock
     _reader_task: asyncio.Task[None] | None = None
     _pending_request: tuple[str, asyncio.Future[ValueType | None]] | None = None
+    # If a garbled response was received, and if a ping was let through because of one since the
+    # last valid response
+    _garbled_response: bool = False
+    _garbled_ping: bool = False
 
     def __init__(
         self,
@@ -355,7 +359,13 @@ class NADDevice:
         """Sends a message to the device to see if the connection is still up."""
         try:
             value = await self.async_request_setting("Main.Power")
-        except NADTimeoutError, NADConnectionError:
+        except NADTimeoutError:
+            # The device answered, but garbled, e.g. because of interference or because it's busy.
+            # Give it until the next ping to recover.
+            if self._garbled_response and not self._garbled_ping:
+                self._garbled_ping = True
+                return True
+        except NADConnectionError:
             pass
         else:
             return value is not None
@@ -511,7 +521,11 @@ class NADDevice:
                 if not SETTING_RE.fullmatch(setting):
                     # Garbled in transmission, e.g. *\xa5\xb9\xb9Power instead of Main.Power
                     logger.debug("Ignoring invalid response %s", response)
+                    self._garbled_response = True
                     continue
+                # A valid response: the device has recovered from any garbled one
+                self._garbled_response = False
+                self._garbled_ping = False
 
                 setting_lc = setting.lower()
                 changed = (
