@@ -1174,13 +1174,18 @@
 		"Main.Video.Resolution": {
 			"description": "Video Resolution (Command Valid with VM200 Only)",
 			"firmware": ">=v2.20",
-			"operators": "=+-?",
+			"operators": "?",
 			"type": "enum",
 			"values": [
+				"720x480i60",
+				"720x480p60",
 				"720x576i50",
 				"720x576p50",
 				"1280x720p50",
 				"1280x720p60",
+				"1920x1080p24",
+				"1920x1080i50",
+				"1920x1080p50",
 				"1920x1080i60",
 				"1920x1080p60"
 			]
