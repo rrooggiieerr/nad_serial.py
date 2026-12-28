@@ -99,6 +99,7 @@ async def test_volume_limits(url: str, device_simulation: SimulatedDevice):
 | `device_simulation.get("Main.Volume")` | The value on the device, as a string |
 | `device_simulation.set("Main.Volume", "-20")` | Changing a value on the device without telling the library |
 | `device_simulation.send("Main.Volume=-20")` | The device reporting a change on its own, e.g. after using the remote |
+| `device_simulation.send_bytes(b"*\xa5Power=Off\r")` | Raw bytes, e.g. a line garbled in transmission |
 | `device_simulation.commands` | Every command the library sent, e.g. to check that `Main.Volume=-20` was sent, or that a setting wasn't requested |
 | `device_simulation.firmware` | The firmware version the device reports |
 | `device_simulation.unplug()`, `plug()` | A pulled cable: nothing gets through, but the connection stays open |

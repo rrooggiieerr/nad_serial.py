@@ -21,6 +21,7 @@ from .exceptions import (
 )
 from .helpers import (
     REPORT_MESSAGE,
+    SETTING_RE,
     ScalarType,
     ValueType,
     build_command,
@@ -506,6 +507,10 @@ class NADDevice:
                 logger.debug("Received %s", response)
                 setting, value = self._parse_response(response)
                 if not setting:
+                    continue
+                if not SETTING_RE.fullmatch(setting):
+                    # Garbled in transmission, e.g. *\xa5\xb9\xb9Power instead of Main.Power
+                    logger.debug("Ignoring invalid response %s", response)
                     continue
 
                 setting_lc = setting.lower()

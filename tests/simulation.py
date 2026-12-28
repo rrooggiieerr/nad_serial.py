@@ -54,8 +54,12 @@ class _Endpoint:
 
     def write(self, data: str) -> None:
         """Sends data to the library."""
+        self.write_bytes(data.encode("ascii"))
+
+    def write_bytes(self, data: bytes) -> None:
+        """Sends raw bytes to the library."""
         if self.plugged:
-            self._write(data.encode("ascii"))
+            self._write(data)
 
     def _write(self, data: bytes) -> None:
         raise NotImplementedError
@@ -299,6 +303,10 @@ class SimulatedDevice:
         if (match := _COMMAND_RE.fullmatch(line)) and match["operator"] == "=":
             self.set(match["setting"], match["value"])
         self._endpoint.write(f"{line}\r")
+
+    def send_bytes(self, data: bytes) -> None:
+        """Lets the device send raw bytes, e.g. a line garbled in transmission."""
+        self._endpoint.write_bytes(data)
 
     def disconnect(self) -> None:
         """Drops the connection: a removed USB to serial adapter, or a closed network connection."""
