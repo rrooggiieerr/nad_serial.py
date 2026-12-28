@@ -1,8 +1,8 @@
 """Tests for the NAD C368 amplifier.
 
 The C368 reports its number of sources in Main.Sources, with 10 as the fallback, and sets
-its volume directly between -70 and 10 dB. While it starts up it can report an invalid volume,
-e.g. 100456%.
+its volume directly between -70 and 10 dB. It reports its firmware version with a capital V, e.g.
+V2.02. While it starts up it can report an invalid volume, e.g. 100456%.
 """
 
 import asyncio
@@ -36,6 +36,15 @@ async def test_volume_set(url: str, device_simulation: SimulatedDevice):
         await device.async_set_volume(11)
     with pytest.raises(NADCommandError):
         await device.async_set_volume(-71)
+
+    await device.async_disconnect()
+
+
+async def test_firmware_version(url: str, device_simulation: SimulatedDevice):
+    """The firmware version is reported with a capital V."""
+    device = await NADDevice.async_connect(url)
+
+    assert device.firmware_version == "V2.02"
 
     await device.async_disconnect()
 
