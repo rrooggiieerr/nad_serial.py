@@ -43,6 +43,28 @@ async def test_firmware_settings_c368():
     assert settings["Source16.Slot"]["operators"] == "?"
 
 
+@pytest.mark.simulated_device(values={"Main.Sources": "8"})
+async def test_only_own_sources(url: str, device_simulation: SimulatedDevice):
+    """Only the settings of the sources the device has are kept, up to Main.Sources.
+
+    A C368 without MDC cards reports Main.Sources=8, while its configuration defines Source1 to
+    Source16.
+    """
+    device = await NADDevice.async_connect(url)
+
+    assert device.supports_setting("Source8.Name")
+    assert not device.supports_setting("Source9.Name")
+    assert not device.supports_setting("Source16.Slot")
+    assert not [
+        s for s in device.supported_settings if s.lower().startswith("source9.")
+    ]
+    assert not [
+        c for c in device_simulation.commands if c.startswith(("Source9.", "Source16."))
+    ]
+
+    await device.async_disconnect()
+
+
 async def test_volume_set(url: str, device_simulation: SimulatedDevice):
     """The volume is set directly with `=`, within -80 to 12 dB."""
     device = await NADDevice.async_connect(url)
