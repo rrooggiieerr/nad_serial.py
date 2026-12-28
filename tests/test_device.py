@@ -560,6 +560,24 @@ async def test_reply_with_known_value(url: str, device_simulation: SimulatedDevi
     await device.async_disconnect()
 
 
+async def test_garbled_response(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """A response garbled in transmission is ignored, not reported as a new setting."""
+    device = await NADDevice.async_connect(url)
+    updates: list[tuple[str, ValueType | None]] = []
+    device.add_callback(lambda setting, value: updates.append((setting, value)))
+
+    device_simulation.send_bytes(b"*\xa5\xb9\xb9Power=Off\r")
+    await _settle()
+
+    assert updates == []
+    assert "Please report this" not in caplog.text
+    assert device.is_on
+
+    await device.async_disconnect()
+
+
 async def test_reply_with_new_value(url: str, device_simulation: SimulatedDevice):
     """A reply that changes the known value is passed to the callbacks."""
     device = await NADDevice.async_connect(url)
