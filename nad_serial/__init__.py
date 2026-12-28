@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterable
 import contextlib
 import logging
 import math
+import re
 from typing import Any, Final, override
 
 import serialx
@@ -70,6 +71,9 @@ _UI_SETTINGS: Final = ("UI.Title", "UI.Artist", "UI.Album")
 _IPOD_SETTINGS: Final = ("Ipod.Title", "Ipod.Artist", "Ipod.Album")
 # The settings with information about what is playing, read on connect
 _AMPLIFIER_CONTENT_SETTINGS: Final = (*_UI_SETTINGS, "Ipod.Enabled", *_IPOD_SETTINGS)
+# A setting of a numbered source, e.g. Source12.Name
+_SOURCE_SETTING_RE: Final = re.compile(r"Source(\d+)\.", re.IGNORECASE)
+
 # Sources with a fixed meaning
 _IPOD_SOURCE: Final = 5  # The iPod, when the iPod interface is enabled
 _TUNER_SOURCE: Final = 10  # The built-in tuner
@@ -872,6 +876,23 @@ class NADAmplifier(NADDevice):
         maximum = source_config.get("max")
         if not isinstance(maximum, (int, float)) or isinstance(maximum, bool):
             maximum = 10
+        else:
+            # Remove the settings of sources the device doesn't have, e.g. a C368 without MDC
+            # cards reports Main.Sources=8, while its configuration defines Source1 to Source16
+            removed = {
+                setting.lower()
+                for setting in self._supported_settings
+                if (match := _SOURCE_SETTING_RE.match(setting))
+                and int(match[1]) > maximum
+            }
+            self._supported_settings = [
+                setting
+                for setting in self._supported_settings
+                if setting.lower() not in removed
+            ]
+            for setting in removed:
+                self._device_config["settings"].pop(setting, None)
+                self._setting_states.pop(setting, None)
         sources = range(1, int(maximum) + 1)
 
         if self.supports_setting("Source1.Name"):
