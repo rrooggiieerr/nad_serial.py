@@ -216,7 +216,8 @@ class NADDevice:
                         continue
                     response_setting, response_value = parse_response(response)
                     if response_setting and response_setting.lower() == setting.lower():
-                        return response_value
+                        # Unknown means no value, e.g. the build of the T747 while it's on
+                        return None if response_value == "Unknown" else response_value
         except TimeoutError:
             return None
         except (OSError, SerialException, asyncio.IncompleteReadError) as ex:
@@ -252,8 +253,8 @@ class NADDevice:
             _DEVICE_TYPE_DETECTION_SETTINGS["model"], connection
         )
 
-        # A build begins with the model, e.g. T758_PG536M_DAB. Some devices answer something else,
-        # e.g. the T747 answers Unknown while it's on.
+        # A build begins with the model, e.g. T758_PG536M_DAB. Without a build, or with one that
+        # doesn't, the model is used.
         if (
             isinstance(model, str)
             and model
