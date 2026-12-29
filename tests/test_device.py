@@ -201,10 +201,38 @@ async def test_connect_build_hint(url: str, device_simulation: SimulatedDevice):
 
 @pytest.mark.simulated_device(values={"Main.Build": "Unknown"})
 async def test_connect_build_unknown(url: str, device_simulation: SimulatedDevice):
-    """A device that answers a build that isn't of its model is connected with its model."""
+    """A device that answers Unknown for its build is connected with its model."""
     device = await NADDevice.async_connect(url)
 
     assert device.build == "X100"
+
+    await device.async_disconnect()
+
+
+_UNKNOWN = {
+    "build": "X000",
+    "values": {
+        "Main.Build": "Unknown",
+        "Main.Version": "v1.00",
+        "Main.Volume": "-30",
+        "Tuner.Band": "Unknown",
+    },
+}
+
+
+@pytest.mark.simulated_device(**_UNKNOWN)
+async def test_connect_unknown_is_no_value(
+    url: str, device_simulation: SimulatedDevice
+):
+    """Unknown is no build, and doesn't mean the device has a tuner."""
+    with pytest.raises(NADModelNotReportedError):
+        await NADDevice.async_connect(url)
+
+    device = await NADDevice.async_connect(url, build_hint="X000")
+
+    assert isinstance(device, NADAmplifier)
+    assert not isinstance(device, NADReceiver)
+    assert device.build == "X000"
 
     await device.async_disconnect()
 
