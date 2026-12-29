@@ -64,3 +64,29 @@ async def test_volume_limits_firmware(version: str, supported: bool):
         "Zone2.Volume.Max",
     ):
         assert (setting in settings) is supported, setting
+
+
+# The listening modes as reported in https://github.com/rrooggiieerr/homeassistant-nad/issues/9
+LISTENING_MODES = {
+    "Main.ListeningMode": "DolbySurround",
+    "Main.ListeningMode.Analog": "EnhancedStereo",
+    "Main.ListeningMode.DTS.Stereo": "None",
+    "Main.ListeningMode.DTS.Surround": "NeuralX",
+}
+
+
+@pytest.mark.simulated_device(values=LISTENING_MODES)
+async def test_listening_modes(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """The listening modes of the device, with DolbySurround and NeuralX, are supported."""
+    device = await NADDevice.async_connect(url)
+    await device.async_request_settings(LISTENING_MODES)
+
+    for setting, value in LISTENING_MODES.items():
+        assert device.get_setting_value(setting) == value
+    assert "unsupported value" not in caplog.text
+
+    assert await device.async_change_setting("Main.ListeningMode", "NeuralX")
+
+    await device.async_disconnect()
