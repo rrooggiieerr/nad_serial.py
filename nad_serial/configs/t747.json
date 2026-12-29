@@ -1,0 +1,12 @@
+{
+	"device_types": [
+		"amplifier",
+		"zones"
+	],
+	"settings": {
+		"Main.Volume": {
+			"operators": "=+-?"
+		},
+		"Zone2.VolumeControl": null
+	}
+}
