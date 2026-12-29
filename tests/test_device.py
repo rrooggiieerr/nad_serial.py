@@ -21,7 +21,12 @@ from nad_serial import (
     NADReceiver,
     NADTuner,
 )
-from nad_serial.exceptions import NADCommandError, NADConnectionError, NADTimeoutError
+from nad_serial.exceptions import (
+    NADCommandError,
+    NADConnectionError,
+    NADModelNotReportedError,
+    NADTimeoutError,
+)
 from nad_serial.helpers import ValueType
 
 from .simulation import SimulatedDevice, async_stop_simulation, both_transports
@@ -206,9 +211,17 @@ async def test_connect_build_unknown(url: str, device_simulation: SimulatedDevic
 
 @pytest.mark.simulated_device(**_NO_MODEL)
 async def test_connect_no_build(url: str, device_simulation: SimulatedDevice):
-    """Without a build, a model or a build hint, connecting fails."""
-    with pytest.raises(NADConnectionError):
+    """Without a build hint, a device that responds without a build or model has its own error."""
+    with pytest.raises(NADModelNotReportedError):
         await NADDevice.async_connect(url)
+
+
+async def test_connect_no_response(url: str):
+    """Without a device that responds, connecting fails, not because of a missing model."""
+    with pytest.raises(NADConnectionError) as ex:
+        await NADDevice.async_connect(url)
+
+    assert not isinstance(ex.value, NADModelNotReportedError)
 
 
 async def test_connect_no_device():
