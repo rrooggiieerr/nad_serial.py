@@ -17,6 +17,7 @@ from .exceptions import (
     NADBaseError,
     NADCommandError,
     NADConnectionError,
+    NADModelNotReportedError,
     NADResponseError,
     NADTimeoutError,
 )
@@ -264,8 +265,19 @@ class NADDevice:
             build = build_hint
 
         if not build:
+            # See if there is a device at all
+            responds = False
+            for setting in ("Main.Power", "Main.Version"):
+                if await NADDevice._async_request_setting_value(setting, connection):
+                    responds = True
+                    break
+
             with contextlib.suppress(OSError, SerialException):
                 await connection.close()
+            if responds:
+                raise NADModelNotReportedError(
+                    f"The device on {url} doesn't report its model"
+                )
             raise NADConnectionError(f"Unable to connect to {url}")
 
         value = await NADDevice._async_request_setting_value(

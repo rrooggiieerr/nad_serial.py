@@ -12,6 +12,13 @@ class NADConnectionError(NADBaseError):
     """
 
 
+class NADModelNotReportedError(NADConnectionError):
+    """NAD Model Not Reported Error.
+
+    When a device responds, but doesn't report its build or model. Connect with a build hint.
+    """
+
+
 class NADCommandError(NADBaseError, ValueError):
     """NAD Command Error.
 
