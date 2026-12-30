@@ -47,7 +47,8 @@ _DEVICE_TYPE_DETECTION_SETTINGS: Final = {
     "model": "Main.Model",
     "build": "Main.Build",
     "version": "Main.Version",
-    "amplifier": "Main.Volume",
+    # Not Main.Volume, an amplifier with a motorised volume knob doesn't report it
+    "amplifier": "Main.Source",
     "tuner": "Tuner.Band",
     "zones": "Zone2.Power",
 }

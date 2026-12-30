@@ -193,7 +193,10 @@ async def test_connect_requests_own_sources(
 
 
 # A device of an unknown model that doesn't report its build or model
-_NO_MODEL = {"build": "X000", "values": {"Main.Version": "v1.00", "Main.Volume": "-30"}}
+_NO_MODEL = {
+    "build": "X000",
+    "values": {"Main.Version": "v1.00", "Main.Source": "1", "Main.Volume": "-30"},
+}
 
 
 @pytest.mark.simulated_device(**_NO_MODEL)
@@ -222,6 +225,7 @@ _UNKNOWN = {
     "values": {
         "Main.Build": "Unknown",
         "Main.Version": "v1.00",
+        "Main.Source": "1",
         "Main.Volume": "-30",
         "Tuner.Band": "Unknown",
     },
@@ -287,7 +291,14 @@ async def test_connect_nothing_answers(url: str):
     [
         ({"build": "X000", "values": {"Main.Model": "X000"}}, None, NADDevice),
         (
-            {"build": "X000", "values": {"Main.Model": "X000", "Main.Volume": "-30"}},
+            {
+                "build": "X000",
+                "values": {
+                    "Main.Model": "X000",
+                    "Main.Source": "1",
+                    "Main.Volume": "-30",
+                },
+            },
             ["amplifier"],
             NADAmplifier,
         ),
@@ -301,6 +312,7 @@ async def test_connect_nothing_answers(url: str):
                 "build": "X000",
                 "values": {
                     "Main.Model": "X000",
+                    "Main.Source": "1",
                     "Main.Volume": "-30",
                     "Tuner.Band": "FM",
                 },
@@ -313,6 +325,7 @@ async def test_connect_nothing_answers(url: str):
                 "build": "X000",
                 "values": {
                     "Main.Model": "X000",
+                    "Main.Source": "1",
                     "Main.Volume": "-30",
                     "Zone2.Power": "Off",
                 },
@@ -325,6 +338,7 @@ async def test_connect_nothing_answers(url: str):
                 "build": "X000",
                 "values": {
                     "Main.Model": "X000",
+                    "Main.Source": "1",
                     "Main.Volume": "-30",
                     "Tuner.Band": "FM",
                     "Zone2.Power": "Off",
@@ -332,6 +346,13 @@ async def test_connect_nothing_answers(url: str):
             },
             ["amplifier", "tuner", "zones"],
             NADMultiZoneReceiver,
+        ),
+        # An amplifier with a motorised volume knob, which doesn't report its volume. See
+        # https://github.com/rrooggiieerr/homeassistant-nad/issues/58
+        (
+            {"build": "X000", "values": {"Main.Model": "X000", "Main.Source": "1"}},
+            ["amplifier"],
+            NADAmplifier,
         ),
         # Zones without an amplifier
         (
@@ -368,6 +389,7 @@ async def test_connect_unknown_device(
     values={
         "Main.Build": "X000_DUMMYMODULE",
         "Main.Model": "X000",
+        "Main.Source": "1",
         "Main.Volume": "-30",
         "Tuner.Band": "DAB",
     },
