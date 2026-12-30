@@ -59,6 +59,13 @@ def parse_value(setting: str, value: str, config: dict[str, Any]) -> ValueType |
         "Unknown",
     ]:
         return None
+    if (
+        config["type"] == "enum"
+        and value == "Unknown"
+        and value not in config["values"]
+    ):
+        # Unlike None, which can be a value of an enum
+        return None
 
     if (
         config["type"].startswith("number")

@@ -104,6 +104,8 @@ _STRING = {"operators": "?", "type": "string"}
         ("Unknown", _BOOLEAN_LIST, None),
         ("PLIIMovie", _ENUM, "PLIIMovie"),
         ("None", _ENUM, "None"),  # A value of the enum, not a missing value
+        ("Unknown", _ENUM, None),
+        ("Unknown", _ENUM | {"values": ["Unknown", "Stereo"]}, "Unknown"),
         (
             "PLIIMOVIE",
             _ENUM,
@@ -134,7 +136,6 @@ def test_parse_value(value, config, expected, caplog):
         ("-60,twelve", _NUMBER_LIST, None),
         # The list of values in the config may be incomplete, so the value is kept
         ("PLIIMusic", _ENUM, "PLIIMusic"),
-        ("Unknown", _ENUM, "Unknown"),
     ],
 )
 def test_parse_value_unexpected(value, config, expected, caplog):
