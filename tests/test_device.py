@@ -1460,3 +1460,58 @@ async def test_connect_unknown_amplifier_source_name(
     assert await device.async_request_source_name() == "Tuner"
 
     await device.async_disconnect()
+
+
+_MOTORISED_VOLUME = {
+    "build": "X000",
+    "values": {"Main.Model": "X000", "Main.Power": "On", "Main.Source": "CD"},
+}
+
+
+@pytest.fixture
+def step_volume(
+    device_simulation: SimulatedDevice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lets the simulated device answer a volume step with the step, without a value."""
+    answer = device_simulation._answer
+    monkeypatch.setattr(
+        device_simulation,
+        "_answer",
+        lambda command: (
+            command if command in ("Main.Volume+", "Main.Volume-") else answer(command)
+        ),
+    )
+
+
+@pytest.mark.usefixtures("step_volume")
+@pytest.mark.simulated_device(**_MOTORISED_VOLUME)
+async def test_request_answered_with_step(url: str, device_simulation: SimulatedDevice):
+    """The step is the response of a device that doesn't report the value.
+
+    See https://github.com/rrooggiieerr/homeassistant-nad/issues/58
+    """
+    device = await NADDevice.async_connect(url)
+
+    assert await device.async_request("Main.Volume", "+") is None
+    assert await device.async_request("Main.Volume", "-") is None
+    assert device_simulation.commands[-2:] == ["Main.Volume+", "Main.Volume-"]
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(values={"Main.Volume": "-30"})
+async def test_request_step_before_value(
+    url: str, device_simulation: SimulatedDevice, monkeypatch: pytest.MonkeyPatch
+):
+    """When a device reports the value, the step before it isn't the response."""
+    device = await NADDevice.async_connect(url)
+    answer = device_simulation._answer
+    monkeypatch.setattr(
+        device_simulation,
+        "_answer",
+        lambda command: f"{command}\r{answer(command)}",
+    )
+
+    assert await device.async_request("Main.Volume", "+") == -29
+
+    await device.async_disconnect()
