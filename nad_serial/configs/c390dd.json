@@ -3,6 +3,18 @@
 		"amplifier"
 	],
 	"settings": {
+		"Main.Balance.Leveltrim": {
+			"description": "Set the level trim of the balanced input",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Fixed",
+				"-9dB",
+				"-6dB",
+				"-3dB",
+				"0dB"
+			]
+		},
 		"Main.Balance.Samplerate": {
 			"description": "Set the sample rate of the balanced input",
 			"operators": "=+-?",
@@ -12,6 +24,14 @@
 				"96kHz",
 				"192kHz"
 			]
+		},
+		"Main.Bass": {
+			"description": "Set the bass level",
+			"max": 10,
+			"min": -10,
+			"operators": "=+-?",
+			"type": "number",
+			"unit": "dB"
 		},
 		"Main.Build": null,
 		"Main.CrossoverFrequency": {
@@ -37,6 +57,17 @@
 				"Full"
 			]
 		},
+		"Main.IR.Channel": {
+			"description": "Set the IR channel",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"CH0",
+				"CH1",
+				"CH2",
+				"CH3"
+			]
+		},
 		"Main.ListenMode": {
 			"description": "Set the listening mode",
 			"operators": "=+-?",
@@ -48,6 +79,23 @@
 			]
 		},
 		"Main.Model": null,
+		"Main.Phono.InfrasonicFilter": {
+			"description": "Turn the phono infrasonic filter on or off",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Off",
+				"On"
+			]
+		},
+		"Main.Phono.Leveltrim": {
+			"description": "Set the level trim of the phono input",
+			"max": 0,
+			"min": -20,
+			"operators": "=+-?",
+			"type": "number",
+			"unit": "dB"
+		},
 		"Main.Phono.Mode": {
 			"description": "Set the phono cartridge type",
 			"operators": "=+-?",
@@ -66,8 +114,29 @@
 				"Reversed"
 			]
 		},
+		"Main.Pre Out": {
+			"description": "Enable or disable the pre-out",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Disable",
+				"Enable"
+			]
+		},
 		"Main.Serial": null,
 		"Main.SerialNumber": null,
+		"Main.Single_ended.Leveltrim": {
+			"description": "Set the level trim of the single-ended input",
+			"operators": "=+-?",
+			"type": "enum",
+			"values": [
+				"Fixed",
+				"-9dB",
+				"-6dB",
+				"-3dB",
+				"0dB"
+			]
+		},
 		"Main.Single_ended.Samplerate": {
 			"description": "Set the sample rate of the single-ended input",
 			"operators": "=+-?",
@@ -76,6 +145,15 @@
 				"48kHz",
 				"96kHz",
 				"192kHz"
+			]
+		},
+		"Main.SoftClipping": {
+			"description": "Turn soft clipping on or off",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Off",
+				"On"
 			]
 		},
 		"Main.Source": {
@@ -117,6 +195,29 @@
 				"8ohms",
 				">8ohms"
 			]
+		},
+		"Main.Subwoofer": {
+			"description": "Enable or disable the subwoofer output",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Disable",
+				"Enable"
+			]
+		},
+		"Main.Treble": {
+			"description": "Set the treble level",
+			"max": 10,
+			"min": -10,
+			"operators": "=+-?",
+			"type": "number",
+			"unit": "dB"
+		},
+		"Main.Volume": {
+			"max": 10,
+			"min": -80,
+			"operators": "=+-?",
+			"step": 0.5
 		}
 	}
 }
