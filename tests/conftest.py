@@ -44,6 +44,14 @@ def config_files(
 
 
 @pytest.fixture(autouse=True)
+def short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Waits less long for a device that doesn't answer: a simulated device answers at once."""
+    monkeypatch.setattr("nad_serial.TIMEOUT", 0.2)
+    monkeypatch.setattr("nad_serial.SETUP_TIMEOUT", 0.1)
+    monkeypatch.setattr("nad_serial.EMPTY_BUFFER_TIMEOUT", 0.01)
+
+
+@pytest.fixture(autouse=True)
 async def stop_simulations() -> AsyncGenerator[None]:
     """Stops the simulations a test created when the test is finished."""
     yield

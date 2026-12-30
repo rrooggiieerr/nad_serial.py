@@ -40,6 +40,8 @@ _LINE_ENDINGS = (b"\r", b"\n", b"\x00")
 
 TIMEOUT = 1.0
 SETUP_TIMEOUT = 0.5
+# How long to wait for more data when emptying the read buffer
+EMPTY_BUFFER_TIMEOUT = 0.05
 
 _DEVICE_TYPE_DETECTION_SETTINGS: Final = {
     "model": "Main.Model",
@@ -201,7 +203,7 @@ class NADDevice:
             # Empty read buffer
             with contextlib.suppress(TimeoutError):
                 while True:
-                    async with asyncio.timeout(0.05):
+                    async with asyncio.timeout(EMPTY_BUFFER_TIMEOUT):
                         if not await connection.read(1024):
                             break
 

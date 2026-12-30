@@ -32,3 +32,5 @@ jobs:
       - name: Install pytest-action dependencies
         run: pip install pytest-md pytest-emoji
       - uses: pavelzw/pytest-action@v2
+        with:
+          custom-arguments: -n auto

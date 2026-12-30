@@ -68,7 +68,7 @@ a test comes from a reported issue, link to the issue in its docstring.
 
 ## 5. Validate
 
-1. Run `pytest` for all tests.
+1. Run `pytest -n auto` for all tests, in parallel. Leave out `-n auto` to debug a test.
 2. Run `pre-commit run --all-files` to format and check the files.
 3. When a test fails, check whether the test or the code is wrong. Don't change a test only to make
    it pass.

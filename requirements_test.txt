@@ -2,6 +2,7 @@ codespell
 mypy
 pytest
 pytest-asyncio
+pytest-xdist
 pylint
 pylint-per-file-ignores
 pre-commit
