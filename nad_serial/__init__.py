@@ -516,6 +516,16 @@ class NADDevice:
     def _parse_response(self, response: bytes) -> tuple[str | None, ValueType | None]:
         setting, value = parse_response(response)
         if setting is None or value is None:
+            # An amplifier with a motorised volume knob has no value to report and answers with the
+            # step itself, e.g. Main.Volume+
+            step = response.decode("ascii", errors="replace")
+            if (
+                self._pending_request
+                and step.lower()
+                in (f"{self._pending_request[0]}+", f"{self._pending_request[0]}-")
+                and self.get_setting_value(step[:-1]) is None
+            ):
+                return step[:-1], None
             return None, None
         if (setting_config := self.get_setting_config(setting)) is None:
             return setting, value
