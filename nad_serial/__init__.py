@@ -907,6 +907,9 @@ class NADAmplifier(NADDevice):
 
     async def _async_setup_sources(self) -> None:
         """Requests the source names, only of the sources the device has."""
+        if self._detected:
+            await self._async_detect_source_type()
+
         source_config = self.get_setting_config(f"{self._prefix}.Source")
         if not source_config or source_config["type"] != "number":
             return
@@ -982,6 +985,22 @@ class NADAmplifier(NADDevice):
                             self._setting_states[setting.lower()] = value == "Yes"
             except TimeoutError, NADTimeoutError:
                 break
+
+    async def _async_detect_source_type(self) -> None:
+        """Configures the source as a string if it has a name instead of a number, e.g. CD."""
+        setting = f"{self._prefix}.Source".lower()
+        settings = self._device_config["settings"]
+        number_config = settings[setting]
+
+        # A string accepts both
+        settings[setting] = {"operators": "=+-?", "type": "string"}
+        with contextlib.suppress(NADConnectionError):
+            await self.async_request_settings([f"{self._prefix}.Source"])
+
+        source = self.get_setting_value(setting)
+        if not isinstance(source, str) or source.isdecimal():
+            settings[setting] = number_config
+            self._setting_states.pop(setting, None)
 
     @property
     def volume(self) -> float | None:
@@ -1090,6 +1109,10 @@ class NADAmplifier(NADDevice):
         ):
             return source
 
+        if source_config["type"] == "string" and source:
+            # A source with a name, of a device without a configuration
+            return str(source)
+
         return None
 
     async def async_request_source_name(self) -> ValueType | None:
@@ -1109,6 +1132,10 @@ class NADAmplifier(NADDevice):
 
         if source_config["type"] == "enum" and source in source_config["values"]:
             return source
+
+        if source_config["type"] == "string" and source:
+            # A source with a name, of a device without a configuration
+            return str(source)
 
         return None
 
