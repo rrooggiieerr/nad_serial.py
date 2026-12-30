@@ -886,6 +886,9 @@ class NADAmplifier(NADDevice):
         """Setup the NAD amplifier."""
         await super()._async_setup()
 
+        # Before the state, as that includes the source
+        await self._async_setup_sources()
+
         with contextlib.suppress(NADConnectionError):
             await self.async_request_settings(
                 f"{self._prefix}.{name}" for name in _AMPLIFIER_STATE_SETTINGS
@@ -902,6 +905,8 @@ class NADAmplifier(NADDevice):
         with contextlib.suppress(NADConnectionError):
             await self.async_request_settings(_AMPLIFIER_CONTENT_SETTINGS)
 
+    async def _async_setup_sources(self) -> None:
+        """Requests the source names, only of the sources the device has."""
         source_config = self.get_setting_config(f"{self._prefix}.Source")
         if not source_config or source_config["type"] != "number":
             return
