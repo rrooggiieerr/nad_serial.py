@@ -1010,10 +1010,24 @@ class NADAmplifier(NADDevice):
 
     @property
     def source_names(self) -> dict[int | str, str] | None:
-        """The source names by source, None if they are not known."""
+        """The source names by source, None if they are not known.
+
+        The sources of a device that doesn't have source names are named Source 1, Source 2, etc.
+        """
         source_config = self.get_setting_config(f"{self._prefix}.Source")
         if source_config and source_config["type"] == "enum":
             return {source_name: source_name for source_name in source_config["values"]}
+
+        if (
+            source_config
+            and source_config["type"] == "number"
+            and not self.supports_setting("Source1.Name")
+        ):
+            return {
+                i: f"Source {i}"
+                for i in range(1, int(source_config.get("max", 10)) + 1)
+                if self.get_setting_value(f"Source{i}.Enabled") is not False
+            } or None
 
         source_names: dict[int | str, str] = {}
         for i in range(1, 11):
