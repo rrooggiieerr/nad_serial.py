@@ -65,6 +65,25 @@ async def test_only_own_sources(url: str, device_simulation: SimulatedDevice):
     await device.async_disconnect()
 
 
+@pytest.mark.simulated_device(
+    values={
+        "Main.Sources": "12",
+        **{f"Source{i}.Enabled": "Yes" for i in range(1, 17)},
+        **{f"Source{i}.Name": f"Input {i}" for i in range(1, 17)},
+    }
+)
+async def test_more_than_10_sources(url: str, device_simulation: SimulatedDevice):
+    """With MDC cards it has more than 10 sources, which can all be selected."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    assert device.source_names == {i: f"Input {i}" for i in range(1, 13)}
+    assert await device.async_set_source(12)
+    assert device.source_name == "Input 12"
+
+    await device.async_disconnect()
+
+
 async def test_volume_set(url: str, device_simulation: SimulatedDevice):
     """The volume is set directly with `=`, within -80 to 12 dB."""
     device = await NADDevice.async_connect(url)
