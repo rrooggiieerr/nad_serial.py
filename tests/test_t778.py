@@ -90,3 +90,24 @@ async def test_listening_modes(
     assert await device.async_change_setting("Main.ListeningMode", "NeuralX")
 
     await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(values={"Main.Dolby.DRC": "Auto"})
+async def test_dolby_drc_auto(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """Main.Dolby.DRC is a number or Auto, and can be changed from one to the other."""
+    device = await NADDevice.async_connect(url)
+
+    assert await device.async_request_setting("Main.Dolby.DRC") == "Auto"
+    assert "invalid number" not in caplog.text
+
+    assert await device.async_change_setting("Main.Dolby.DRC", 75)
+    assert device.get_setting_value("Main.Dolby.DRC") == 75
+    assert await device.async_change_setting("Main.Dolby.DRC", "auto")
+    assert device_simulation.commands[-1] == "Main.Dolby.DRC=Auto"
+    assert device.get_setting_value("Main.Dolby.DRC") == "Auto"
+    with pytest.raises(NADCommandError):
+        await device.async_change_setting("Main.Dolby.DRC", "Loud")
+
+    await device.async_disconnect()

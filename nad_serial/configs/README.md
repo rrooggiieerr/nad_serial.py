@@ -83,14 +83,14 @@ A setting can have the following keys:
 | `step` | `number` only. The value changes in steps of this size, e.g. `0.5`. Either a number, the name of a setting that reports it, e.g. `"step": "Tuner.AMStep"`, or a list of these. See [Values from the device](#values-from-the-device). Default `1`. |
 | `type` | `number`, `boolean`, `enum`, `string`, or a list: `number[]` or `boolean[]`, see below. |
 | `unit` | Optional. The unit of the value, e.g. `dB`, `Hz`. |
-| `values` | `enum`: the accepted values. `boolean` and `boolean[]`: the two values the device uses for false and true, in that order, e.g. `["Off", "On"]` or `["No", "Yes"]`. |
+| `values` | `enum`: the accepted values. `boolean` and `boolean[]`: the two values the device uses for false and true, in that order, e.g. `["Off", "On"]` or `["No", "Yes"]`. `number`, optional: the texts the setting can have besides a number, e.g. `["Auto"]`. |
 
 | Type | Values |
 | ---- | ------ |
 | `boolean` | `True` or `False`, sent and read as the two `values`, e.g. `On` and `Off`. `None` or `Unknown` are read as no value. |
 | `boolean[]` | A list of booleans, read from comma separated `values`, e.g. `On,Off` as `[True, False]`. |
 | `enum` | One of `values`. A value that isn't in `values` is still read, and reported, as the list may be incomplete. |
-| `number` | A number, e.g. `-30` or `0.5`. A trailing configured `unit`, e.g. `-30dB`, is accepted. `MUTE`, `None`, or `Unknown` are read as no value. |
+| `number` | A number, e.g. `-30` or `0.5`. A trailing configured `unit`, e.g. `-30dB`, is accepted. `MUTE`, `None`, or `Unknown` are read as no value. A text in `values`, e.g. `Auto`, is read and sent as that text. |
 | `number[]` | A list of numbers, read from comma separated numbers, e.g. `-60,12` as `[-60, 12]`. A trailing configured `unit` on the complete list is accepted. `MUTE`, `None`, `Unknown`, or an item that isn't a number are read as no value. |
 | `string` | Any text. |
 

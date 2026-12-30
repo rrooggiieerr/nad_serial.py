@@ -1,5 +1,6 @@
 """Helpers for NAD Serial."""
 
+import contextlib
 import logging
 import math
 import re
@@ -30,11 +31,27 @@ def parse_response(response: bytes) -> tuple[str | None, str | None]:
         return None, None
 
 
+def number_text(value: object, config: dict[str, Any]) -> str | None:
+    """Returns the text, e.g. Auto, if the value is one a number setting can also have."""
+    if config["type"] != "number" or not isinstance(value, str):
+        return None
+    with contextlib.suppress(ValueError):
+        # The values can also be numbers, e.g. 44.1 and 48 for Main.Audio.Rate
+        float(value)
+        return None
+    for text in config.get("values", []):
+        if value.casefold() == text.casefold():
+            return str(text)
+    return None
+
+
 def parse_value(setting: str, value: str, config: dict[str, Any]) -> ValueType | None:
     """Convert a raw NAD device value using the setting's config."""
     # An empty value means no value, except for a string
     if value == "" and config["type"] != "string":
         return None
+    if text := number_text(value, config):
+        return text
     if config["type"] not in ["string", "enum"] and value in [
         "MUTE",
         "None",
@@ -128,6 +145,7 @@ def build_command(
     if value is not None:
         if not isinstance(config, dict):
             raise NADCommandError(f"No configuration for {setting}")
+        text = number_text(value, config)
         if config["type"] == "string":
             if not isinstance(value, str):
                 raise NADCommandError(
@@ -135,7 +153,7 @@ def build_command(
                 )
             if "regex" in config and not re.fullmatch(config["regex"], value):
                 raise NADCommandError(f"Invalid value format {value} for {setting}")
-        if config["type"] == "number":
+        if config["type"] == "number" and text is None:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise NADCommandError(
                     f"Invalid value {value} for {setting}, not a number"
@@ -157,8 +175,8 @@ def build_command(
         if config["type"] == "enum" and not isinstance(value, str):
             raise NADCommandError(f"Invalid value {value} for {setting}, not a string")
 
-        if config["type"] == "string":
-            command += str(value)
+        if text is not None or config["type"] == "string":
+            command += str(text or value)
         elif config["type"] == "number":
             step = config.get("step", 1)
             if float(step).is_integer():
