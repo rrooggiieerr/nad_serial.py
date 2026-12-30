@@ -929,8 +929,8 @@ class NADAmplifier(NADDevice):
                 self._setting_states.pop(setting, None)
         sources = range(1, int(maximum) + 1)
 
-        if self.supports_setting("Source1.Name"):
-            # The device configuration defines the source names, request them
+        if not self._detected:
+            # Request the source settings the device configuration defines
             with contextlib.suppress(NADConnectionError):
                 await self.async_request_settings(
                     setting
@@ -939,7 +939,7 @@ class NADAmplifier(NADDevice):
                 )
             return
 
-        # Try to get the source names, even though the device does not specify the needed settings.
+        # Try to get the source names, as there is no configuration that defines them
         for i in sources:
             try:
                 setting = f"Source{i}.Name"
@@ -950,7 +950,8 @@ class NADAmplifier(NADDevice):
                         "?",
                         setting_config=name_config,
                     )
-                if value is None:
+                if value is None or value == "Unknown":
+                    # Unknown is how e.g. the T747 answers settings it doesn't support
                     break
                 self._supported_settings.append(setting)
                 self._device_config["settings"][setting.lower()] = name_config.copy()

@@ -1364,3 +1364,46 @@ async def test_connect_unknown_amplifier_without_volume(
     assert device_simulation.commands[-2:] == ["Main.Volume+", "Main.Volume-"]
 
     await device.async_disconnect()
+
+
+@pytest.mark.parametrize(
+    ("device_simulation", "source_names"),
+    [
+        (
+            {
+                "build": "X000",
+                "values": {
+                    "Main.Model": "X000",
+                    "Main.Source": "1",
+                    "Source1.Name": "CD",
+                    "Source2.Name": "Tuner",
+                },
+            },
+            {1: "CD", 2: "Tuner"},
+        ),
+        # The answer to a setting the device doesn't support
+        (
+            {
+                "build": "X000",
+                "values": {
+                    "Main.Model": "X000",
+                    "Main.Source": "1",
+                    "Source1.Name": "Unknown",
+                    "Source2.Name": "Unknown",
+                },
+            },
+            None,
+        ),
+    ],
+    indirect=["device_simulation"],
+)
+async def test_connect_unknown_amplifier_source_names(
+    url: str, device_simulation: SimulatedDevice, source_names: dict[int, str] | None
+):
+    """The source names of an unknown amplifier are requested, Unknown isn't a name."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    assert device.source_names == source_names
+
+    await device.async_disconnect()
