@@ -282,7 +282,10 @@
 			"operators": "=+-?",
 			"step": 25,
 			"type": "number",
-			"unit": "%"
+			"unit": "%",
+			"values": [
+				"Auto"
+			]
 		},
 		"Main.Dolby.Dimension": {
 			"description": "Dolby Dimension",

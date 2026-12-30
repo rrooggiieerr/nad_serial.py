@@ -67,6 +67,7 @@ _BOOLEAN_LIST = {"operators": "?", "type": "boolean[]", "values": ["Off", "On"]}
 _ENUM = {"operators": "=?", "type": "enum", "values": ["None", "PLIIMovie"]}
 _NUMBER = {"operators": "=?", "type": "number"}
 _NUMBER_LIST = {"operators": "=?", "type": "number[]"}
+_NUMBER_OR_AUTO = {"operators": "=?", "type": "number", "values": ["Auto"]}
 _STRING = {"operators": "?", "type": "string"}
 
 
@@ -77,6 +78,12 @@ _STRING = {"operators": "?", "type": "string"}
         ("87.5", _NUMBER, 87.5),
         ("None", _NUMBER, None),
         ("Unknown", _NUMBER, None),
+        ("75", _NUMBER_OR_AUTO, 75),
+        ("Auto", _NUMBER_OR_AUTO, "Auto"),
+        ("AUTO", _NUMBER_OR_AUTO, "Auto"),
+        ("Unknown", _NUMBER_OR_AUTO, None),
+        ("48", _NUMBER_OR_AUTO | {"values": ["44.1", "48", "Auto"]}, 48),
+        ("44.1", _NUMBER_OR_AUTO | {"values": ["44.1", "48", "Auto"]}, 44.1),
         ("-60,12", _NUMBER_LIST, [-60, 12]),
         ("-60", _NUMBER_LIST, [-60]),
         ("1.5,2", _NUMBER_LIST, [1.5, 2.0]),
@@ -123,6 +130,7 @@ def test_parse_value(value, config, expected, caplog):
     ("value", "config", "expected"),
     [
         ("Loud", _NUMBER, None),
+        ("Loud", _NUMBER_OR_AUTO, None),
         ("-60,twelve", _NUMBER_LIST, None),
         # The list of values in the config may be incomplete, so the value is kept
         ("PLIIMusic", _ENUM, "PLIIMusic"),
@@ -310,6 +318,14 @@ def test_build_command_set_setting_number_string():
             "-30",
             {"operators": "=+-?", "type": "number", "max": 19, "min": -99, "step": 1},
         )
+
+
+@pytest.mark.parametrize("value", ["Auto", "AUTO"])
+def test_build_command_set_setting_number_text(value):
+    """A text a number setting can also have is sent as it is configured."""
+    assert build_command("Main.Setting", "=", value, _NUMBER_OR_AUTO) == (
+        "Main.Setting=Auto"
+    )
 
 
 def test_build_command_set_setting_number_bool():

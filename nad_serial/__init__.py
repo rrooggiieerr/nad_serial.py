@@ -27,6 +27,7 @@ from .helpers import (
     ScalarType,
     ValueType,
     build_command,
+    number_text,
     parse_response,
     parse_value,
 )
@@ -746,6 +747,12 @@ class NADDevice:
         ):
             # We can't step to the value if we can't know the current value.
             raise NADCommandError(f"Changing {setting} not possible")
+        if text := number_text(value, setting_config):
+            # E.g. Auto, which can't be stepped to
+            if "=" not in setting_config["operators"]:
+                raise NADCommandError(f"Changing {setting} to {text} not allowed")
+            current_value = await self._async_request(setting, "=", text)
+            return "?" not in setting_config["operators"] or current_value == text
         if setting_config["type"].startswith("number"):
             minimum = setting_config.get("min")
             maximum = setting_config.get("max")

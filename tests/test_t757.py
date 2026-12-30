@@ -43,3 +43,29 @@ async def test_volume_limits_firmware(version: str, supported: bool):
         "Zone2.Volume.Max",
     ):
         assert (setting in settings) is supported, setting
+
+
+@pytest.mark.simulated_device(values={"Main.Dolby.DRC": "75"})
+async def test_dolby_drc_auto(url: str, device_simulation: SimulatedDevice):
+    """Main.Dolby.DRC can be set to Auto, which isn't in the command list."""
+    device = await NADDevice.async_connect(url)
+
+    assert await device.async_change_setting("Main.Dolby.DRC", "Auto")
+    assert device.get_setting_value("Main.Dolby.DRC") == "Auto"
+
+    await device.async_disconnect()
+
+
+@pytest.mark.parametrize(("value", "rate"), [("44.1", 44.1), ("48", 48)])
+async def test_audio_rate(
+    url: str, device_simulation: SimulatedDevice, value: str, rate: float
+):
+    """The audio rate is a number, also for the values in the configuration."""
+    device_simulation.set("Main.Audio.Rate", value)
+    device = await NADDevice.async_connect(url)
+
+    result = await device.async_request_setting("Main.Audio.Rate")
+    assert result == rate
+    assert type(result) is type(rate)
+
+    await device.async_disconnect()

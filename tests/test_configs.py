@@ -273,7 +273,9 @@ def _validate_setting(
             f"{name}: only a setting with ? can be polled"
         )
 
-    if setting["type"] in ("boolean", "boolean[]", "enum"):
+    if setting["type"] in ("boolean", "boolean[]", "enum") or (
+        setting["type"] == "number" and "values" in setting
+    ):
         values = setting.get("values")
         assert values, f"{name}: no values"
         assert all(isinstance(value, str) for value in values), (

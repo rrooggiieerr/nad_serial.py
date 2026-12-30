@@ -52,6 +52,7 @@ The command list gives, per setting, a name, `Operators`, `Possible Values` and 
 | Setting name with a placeholder, e.g. `SourceX.Enabled` with `1 <= X <= Main.Sources?` | One key per number, e.g. `Source1.Enabled` to `Source10.Enabled`, never `SourceX.Enabled`. See [Numbered settings](#numbered-settings) |
 | `Operators: =/+/-/?` | `"operators": "=+-?"`: the operators without slashes, in the order `=+-?`. Allowed: `=+-?`, `=?`, `+-?`, `+-`, `=` or `?` |
 | `Range 25 - 100 Step 25` | `"type": "number"`, `"min": 25`, `"max": 100`, `"step": 25`. Leave out `step` when it is 1 |
+| A range and one or more texts, e.g. `Auto` | `"type": "number"` with the range, and `"values"` with the texts, e.g. `["Auto"]` |
 | Two values that mean off and on, e.g. `On`/`Off` or `Yes`/`No` | `"type": "boolean"`, `"values"` with the false value first: `["Off", "On"]`, `["No", "Yes"]` |
 | Any other list of values | `"type": "enum"`, `"values"` with every value spelled exactly as in the document |
 | Free text, e.g. a name or a model | `"type": "string"`, with `"operators": "=?"` or `"?"`: a string can't be stepped, even when the document lists `+/-` |

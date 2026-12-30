@@ -53,6 +53,14 @@ CONFIGS = {
                 "step": 0.1,
                 "type": "number",
             },
+            # A number or Auto, that can only be stepped
+            "Main.Range": {
+                "max": 4,
+                "min": 0,
+                "operators": "+-?",
+                "type": "number",
+                "values": ["Auto"],
+            },
             # Limits that come from the device, from firmware v2.00
             "Main.Level": {
                 "max": ["Main.Level.Max", 10],
@@ -473,6 +481,20 @@ async def test_change_invalid_value(url: str, device_simulation: SimulatedDevice
         await device.async_change_setting("Main.Mute", "Maybe")
     assert len(device_simulation.commands) == sent
 
+    await device.async_disconnect()
+
+
+async def test_change_setting_text_not_settable(
+    url: str, device_simulation: SimulatedDevice
+):
+    """A setting that can only be stepped can't be changed to its text, nothing is sent."""
+    device = await NADDevice.async_connect(url)
+    device_simulation.commands.clear()
+
+    with pytest.raises(NADCommandError):
+        await device.async_change_setting("Main.Range", "Auto")
+
+    assert not device_simulation.commands
     await device.async_disconnect()
 
 
