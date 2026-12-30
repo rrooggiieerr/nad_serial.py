@@ -17,6 +17,7 @@ VALUES = {
     "Main.Build": "Unknown",
     "Main.Volume": "-30",
     "Zone2.VolumeControl": "Unknown",
+    **{f"Source{i}.Name": "Unknown" for i in range(1, 11)},
 }
 
 
@@ -31,6 +32,8 @@ async def test_on(
     assert device.zones is not None
     assert [zone.zone_number for zone in device.zones] == [2]
     assert "Zone2.VolumeControl?" not in device_simulation.commands
+    assert "Source1.Name?" not in device_simulation.commands
+    assert device.source_names is None
     assert "Please report this" not in caplog.text
 
     await device.async_disconnect()
