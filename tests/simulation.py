@@ -27,7 +27,7 @@ import pytest
 from nad_serial.configs import async_read_device_config
 
 _COMMAND_RE = re.compile(
-    r"(?P<setting>[A-Za-z0-9.]+)(?P<operator>[=+\-?])(?P<value>.*)"
+    r"(?P<setting>[A-Za-z0-9._ ]+)(?P<operator>[=+\-?])(?P<value>.*)"
 )
 _LINE_RE = re.compile(r"[\r\n]")
 _SOURCE_RE = re.compile(r"source(?P<number>\d+)\.")

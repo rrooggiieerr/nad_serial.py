@@ -8,6 +8,7 @@ from packaging.version import Version
 import pytest
 
 from nad_serial import configs
+from nad_serial.helpers import SETTING_RE
 
 BASE_CONFIGS = ("device", "amplifier", "tuner", "zones")
 
@@ -259,6 +260,7 @@ def _validate_setting(
     name: str, setting: dict[str, Any], settings: dict[str, dict[str, Any]]
 ) -> None:
     """Validates a setting against the specification in the configs README."""
+    assert SETTING_RE.fullmatch(name), f"{name}: invalid name"
     assert set(setting) <= _SETTING_KEYS, f"{name}: unknown keys"
     assert setting["type"] in _TYPES, f"{name}: unknown type {setting['type']}"
     assert setting["operators"] in _OPERATORS, f"{name}: invalid operators"

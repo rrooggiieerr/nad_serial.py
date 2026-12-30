@@ -422,6 +422,31 @@ def test_build_command_set_setting_invalid_characters(setting, value, config):
         build_command(setting, "=", value, config)
 
 
+@pytest.mark.parametrize(
+    ("setting", "valid"),
+    [
+        ("Main.Power", True),
+        ("Main.Single_ended.Samplerate", True),
+        ("Main.Pre Out", True),
+        ("", False),
+        ("Main..Power", False),
+        ("Main.Pre  Out", False),
+        (" Main.Power", False),
+        ("Main.Power ", False),
+        ("Main.Power\rMain.Mute", False),
+        ("*Power", False),
+    ],
+)
+def test_build_command_setting_name(setting, valid):
+    """A name can have an underscore or a space between its words."""
+    config = {"operators": "?", "type": "string"}
+    if valid:
+        assert build_command(setting, "?", None, config) == f"{setting}?"
+    else:
+        with pytest.raises(NADCommandError):
+            build_command(setting, "?", None, config)
+
+
 def test_build_command_invalid_operator():
     with pytest.raises(NADCommandError):
         build_command(

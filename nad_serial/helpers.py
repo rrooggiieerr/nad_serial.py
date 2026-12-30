@@ -12,7 +12,8 @@ ScalarType = str | int | float | bool
 ValueType = ScalarType | list[ScalarType]
 REPORT_MESSAGE = "Please report this to the NAD Serial library maintainers on https://github.com/rrooggiieerr/nad_serial.py/issues/new?template=unexpected_answer.yml"
 
-SETTING_RE = re.compile(r"[A-Za-z0-9]+(\.[A-Za-z0-9]+)*")
+# Names with dots, and on some devices an underscore or a space, e.g. Main.Pre Out
+SETTING_RE = re.compile(r"[A-Za-z0-9]+([._ ][A-Za-z0-9]+)*")
 
 logger = logging.getLogger(__name__)
 

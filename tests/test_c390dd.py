@@ -49,3 +49,17 @@ async def test_volume_db_suffix(url: str, device_simulation: SimulatedDevice):
     assert device.volume == -30
 
     await device.async_disconnect()
+
+
+async def test_setting_name_with_underscore(
+    url: str, device_simulation: SimulatedDevice
+):
+    """Settings with an underscore in their name can be read and changed."""
+    device = await NADDevice.async_connect(url)
+
+    setting = "Main.Single_ended.Samplerate"
+    assert await device.async_request_setting(setting) == "48kHz"
+    assert await device.async_change_setting(setting, "96kHz")
+    assert device.get_setting_value(setting) == "96kHz"
+
+    await device.async_disconnect()
