@@ -123,6 +123,9 @@ class NADDevice:
     # Whether the device sends updates on its own.
     _sends_updates: bool | None = None
 
+    # Whether the device types are detected, because there is no configuration for the model.
+    _detected: bool = False
+
     _request_lock: asyncio.Lock
     _reader_task: asyncio.Task[None] | None = None
     _pending_request: tuple[str, asyncio.Future[ValueType | None]] | None = None
@@ -312,14 +315,6 @@ class NADDevice:
                 build, detected_device_types, version
             )
 
-        if detected_device_types is not None:
-            logger.warning(
-                "No device configuration found for NAD %s with detected device types %s. %s",
-                build,
-                detected_device_types,
-                REPORT_MESSAGE,
-            )
-
         device: NADDevice
         device_types = device_config.get("device_types", [])
         if (
@@ -338,6 +333,15 @@ class NADDevice:
             device = NADTuner(connection, build, device_config)
         else:
             device = NADDevice(connection, build, device_config)
+
+        if detected_device_types is not None:
+            device._detected = True
+            logger.warning(
+                "No device configuration found for NAD %s with detected device types %s. %s",
+                build,
+                detected_device_types,
+                REPORT_MESSAGE,
+            )
 
         try:
             await device._async_setup()
@@ -886,6 +890,13 @@ class NADAmplifier(NADDevice):
             await self.async_request_settings(
                 f"{self._prefix}.{name}" for name in _AMPLIFIER_STATE_SETTINGS
             )
+
+        if self._detected and self.volume is None:
+            # E.g. a motorised volume knob, the volume can only be stepped
+            self._device_config["settings"][f"{self._prefix}.Volume".lower()] = {
+                "operators": "+-",
+                "type": "number",
+            }
 
         # What is playing, the settings the device doesn't support are skipped
         with contextlib.suppress(NADConnectionError):

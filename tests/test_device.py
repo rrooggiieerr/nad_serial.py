@@ -1340,3 +1340,27 @@ async def test_disconnect(url: str, device_simulation: SimulatedDevice):
     assert not device.connected
     with pytest.raises(NADConnectionError):
         await device.async_turn_off()
+
+
+@pytest.mark.simulated_device(
+    build="X000", values={"Main.Model": "X000", "Main.Source": "1"}
+)
+async def test_connect_unknown_amplifier_without_volume(
+    url: str, device_simulation: SimulatedDevice
+):
+    """The volume of an unknown amplifier that doesn't report it can only be stepped.
+
+    See https://github.com/rrooggiieerr/homeassistant-nad/issues/58
+    """
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    assert await device.async_increment("Main.Volume")
+    assert await device.async_decrement("Main.Volume")
+    with pytest.raises(NADCommandError):
+        await device.async_set_volume(-30)
+    # Nothing is answered, so let the device handle the commands
+    await asyncio.sleep(0.05)
+    assert device_simulation.commands[-2:] == ["Main.Volume+", "Main.Volume-"]
+
+    await device.async_disconnect()
