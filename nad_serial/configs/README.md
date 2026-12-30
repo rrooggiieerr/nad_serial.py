@@ -89,7 +89,7 @@ A setting can have the following keys:
 | ---- | ------ |
 | `boolean` | `True` or `False`, sent and read as the two `values`, e.g. `On` and `Off`. `None` or `Unknown` are read as no value. |
 | `boolean[]` | A list of booleans, read from comma separated `values`, e.g. `On,Off` as `[True, False]`. |
-| `enum` | One of `values`. A value that isn't in `values` is still read, and reported, as the list may be incomplete. |
+| `enum` | One of `values`. A value that isn't in `values` is still read, and reported, as the list may be incomplete. `Unknown` is read as no value, unless it's in `values`. |
 | `number` | A number, e.g. `-30` or `0.5`. A trailing configured `unit`, e.g. `-30dB`, is accepted. `MUTE`, `None`, or `Unknown` are read as no value. A text in `values`, e.g. `Auto`, is read and sent as that text. |
 | `number[]` | A list of numbers, read from comma separated numbers, e.g. `-60,12` as `[-60, 12]`. A trailing configured `unit` on the complete list is accepted. `MUTE`, `None`, `Unknown`, or an item that isn't a number are read as no value. |
 | `string` | Any text. |
