@@ -1392,18 +1392,45 @@ async def test_connect_unknown_amplifier_without_volume(
                     "Source2.Name": "Unknown",
                 },
             },
-            None,
+            {i: f"Source {i}" for i in range(1, 11)},
         ),
     ],
     indirect=["device_simulation"],
 )
 async def test_connect_unknown_amplifier_source_names(
-    url: str, device_simulation: SimulatedDevice, source_names: dict[int, str] | None
+    url: str, device_simulation: SimulatedDevice, source_names: dict[int, str]
 ):
     """The source names of an unknown amplifier are requested, Unknown isn't a name."""
     device = await NADDevice.async_connect(url)
     assert isinstance(device, NADAmplifier)
 
     assert device.source_names == source_names
+    assert device.source_name == source_names[1]
+
+    await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    build="T748",
+    values={
+        "Main.Source": "2",
+        "Source1.Enabled": "Yes",
+        "Source2.Enabled": "Yes",
+        "Source3.Enabled": "No",
+    },
+)
+async def test_sources_without_names(url: str, device_simulation: SimulatedDevice):
+    """Sources without a name are numbered, without the disabled ones."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADAmplifier)
+
+    assert device.source_names is not None
+    assert device.source_names[1] == "Source 1"
+    assert 3 not in device.source_names
+    assert device.source_name == "Source 2"
+    assert "Source1.Name?" not in device_simulation.commands
+
+    assert await device.async_set_source(1)
+    assert device.source_name == "Source 1"
 
     await device.async_disconnect()

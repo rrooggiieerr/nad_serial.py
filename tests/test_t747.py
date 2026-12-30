@@ -33,7 +33,7 @@ async def test_on(
     assert [zone.zone_number for zone in device.zones] == [2]
     assert "Zone2.VolumeControl?" not in device_simulation.commands
     assert "Source1.Name?" not in device_simulation.commands
-    assert device.source_names is None
+    assert device.source_names == {i: f"Source {i}" for i in range(1, 11)}
     assert "Please report this" not in caplog.text
 
     await device.async_disconnect()
