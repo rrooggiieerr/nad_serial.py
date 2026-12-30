@@ -1434,3 +1434,29 @@ async def test_sources_without_names(url: str, device_simulation: SimulatedDevic
     assert device.source_name == "Source 1"
 
     await device.async_disconnect()
+
+
+@pytest.mark.simulated_device(
+    build="X000",
+    values={"Main.Model": "X000", "Main.Source": "CD", "Main.Volume": "-30"},
+)
+async def test_connect_unknown_amplifier_source_name(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """The source of an unknown amplifier can have a name instead of a number.
+
+    See https://github.com/rrooggiieerr/homeassistant-nad/issues/58
+    """
+    device = await NADDevice.async_connect(url)
+
+    assert type(device) is NADAmplifier
+    assert device.source_name == "CD"
+    assert device.volume == -30
+    assert device.source_names is None
+    assert "invalid number" not in caplog.text
+
+    assert await device.async_set_source("Tuner")
+    assert device.source_name == "Tuner"
+    assert await device.async_request_source_name() == "Tuner"
+
+    await device.async_disconnect()
