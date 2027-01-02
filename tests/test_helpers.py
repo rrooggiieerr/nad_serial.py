@@ -76,6 +76,10 @@ _STRING = {"operators": "?", "type": "string"}
     [
         ("-30", _NUMBER, -30),
         ("87.5", _NUMBER, 87.5),
+        ("- 9", _NUMBER, -9),  # The T747 pads its volume
+        ("  0", _NUMBER, 0),
+        ("+ 1", _NUMBER, 1),
+        ("- 9.5", _NUMBER, -9.5),
         ("None", _NUMBER, None),
         ("Unknown", _NUMBER, None),
         ("75", _NUMBER_OR_AUTO, 75),
@@ -132,6 +136,7 @@ def test_parse_value(value, config, expected, caplog):
     ("value", "config", "expected"),
     [
         ("Loud", _NUMBER, None),
+        ("-", _NUMBER, None),
         ("Loud", _NUMBER_OR_AUTO, None),
         ("-60,twelve", _NUMBER_LIST, None),
         # The list of values in the config may be incomplete, so the value is kept
