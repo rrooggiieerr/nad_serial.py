@@ -1,12 +1,21 @@
 {
 	"device_types": [
 		"amplifier",
+		"tuner",
 		"zones"
 	],
+	"sends_updates": true,
 	"settings": {
 		"Main.Volume": {
+			"max": 18,
+			"min": -81,
 			"operators": "=+-?"
 		},
-		"Zone2.VolumeControl": null
+		"Zone2.Source": {
+			"operators": "+-?"
+		},
+		"Zone2.Volume": null,
+		"Zone2.VolumeControl": null,
+		"Zone2.VolumeFixed": null
 	}
 }

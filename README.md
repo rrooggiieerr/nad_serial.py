@@ -56,14 +56,14 @@ The device responds with the `=` operator and the resulting value, e.g. `Main.Vo
 The following devices are known to work:
 
 - Amplifiers: C356BEE, C399
-- Receivers: T748, T755, and T757
+- Receivers: T747, T748, T755, and T757
 
 ### Untested devices
 
 The integration also includes untested configuration files for the following devices:
 
 - Amplifiers: C328, C338, C356, C368, C375BEE, C388, and C390DD
-- Receivers: C725BEE, T747, T758, T765, T775, T777, T778, T785, and T787
+- Receivers: C725BEE, T758, T765, T775, T777, T778, T785, and T787
 - Surround preamplifiers: M15HD, M17, M51, T175, and T187
 - Tuners: C427
 
