@@ -6,6 +6,8 @@ standby it hardly answers anything, so its device types can't be detected then.
 See https://github.com/rrooggiieerr/nad_serial.py/issues/55
 """
 
+import asyncio
+
 import pytest
 
 from nad_serial import NADDevice, NADMultiZoneAmplifier
@@ -72,5 +74,21 @@ async def test_volume_set(url: str, device_simulation: SimulatedDevice):
 
     assert await device.async_set_volume(-24)
     assert device_simulation.commands[-1] == "Main.Volume=-24"
+
+    await device.async_disconnect()
+
+
+async def test_padded_volume(
+    url: str, device_simulation: SimulatedDevice, caplog: pytest.LogCaptureFixture
+):
+    """Above -10 dB the volume has a space between the sign and the number."""
+    device = await NADDevice.async_connect(url)
+    assert isinstance(device, NADMultiZoneAmplifier)
+
+    for value, volume in (("-10", -10), ("- 9", -9), ("  0", 0), ("+ 1", 1)):
+        device_simulation.send(f"Main.Volume={value}")
+        await asyncio.sleep(0.05)  # Let the reader loop handle the line
+        assert device.volume == volume
+    assert "invalid number" not in caplog.text
 
     await device.async_disconnect()

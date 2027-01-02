@@ -87,6 +87,9 @@ def parse_value(setting: str, value: str, config: dict[str, Any]) -> ValueType |
         )
 
     if config["type"] == "number":
+        if value.startswith(("+", "-")):
+            # The T747 puts the sign in front of a padded number, e.g. - 9
+            value = value[0] + value[1:].lstrip()
         try:
             return int(value)
         except ValueError:
