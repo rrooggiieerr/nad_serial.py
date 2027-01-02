@@ -1,0 +1,57 @@
+{
+	"device_types": [
+		"amplifier"
+	],
+	"sends_updates": true,
+	"settings": {
+		"Main.Source": {
+			"max": null,
+			"min": null,
+			"type": "enum",
+			"values": [
+				"CD",
+				"Tuner",
+				"Disc",
+				"Aux",
+				"Tape2",
+				"MP"
+			]
+		},
+		"Main.SpeakerA": {
+			"description": "Set Main Speaker A On/Off",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Off",
+				"On"
+			]
+		},
+		"Main.SpeakerB": {
+			"description": "Set Main Speaker B On/Off",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Off",
+				"On"
+			]
+		},
+		"Main.Tape1": {
+			"description": "Set Tape1 On/Off",
+			"operators": "=+-?",
+			"type": "boolean",
+			"values": [
+				"Off",
+				"On"
+			]
+		},
+		"Main.Version": {
+			"latest": "V1.3"
+		},
+		"Main.Volume": {
+			"max": null,
+			"min": null,
+			"operators": "+-",
+			"unit": null
+		}
+	}
+}
